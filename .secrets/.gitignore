@@ -1,5 +1,7 @@
 *
+!*.example
 !.gitignore
 
 # Expected Secrets:
-# db_password
+# postgres_password.txt    # used for postgres setup
+# postgres_connection.txt  # used for connection via app

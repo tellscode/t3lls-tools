@@ -1,0 +1,2 @@
+# Example connection string - remove this comment, update with your password and database details
+postgresql+asyncpg://your_user:your_secure_password@db:5432/your_database_name
