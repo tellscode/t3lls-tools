@@ -1,94 +1,93 @@
 networks:
 
-  t3lls_gate--app_net:
+  gate--app_net:
     external: true
 
-  t3lls_gate--api_net:
+  gate--api_net:
     external: true
 
-  t3lls_gate--adminer_net:
+  gate--adminer_net:
     external: true
 
-  api-tools--db_net:
+  api--db_net:
     driver: bridge
 
-  db-tools--adminer_net:
+  db--adminer_net:
     driver: bridge
 
 secrets:
-  db_password:
-    file: .secrets/db_password
+  postgres_password:
+    file: .secrets/postgres_password.txt
+  postgres_connection:
+    file: .secrets/postgres_connection.txt
 
 services:
 
-  njs-tools:
+  njs:
     build:
-      context: ./njs-tools/next-app
+      context: ./njs/next-app
       dockerfile: prod.Dockerfile
     restart: always
-    ports:
-      - 3006:3000
-    networks:
-      - t3lls_gate--app_net
     env_file:
-      - ./njs-tools/.env
+      - ./njs/.env
+    networks:  # internal port 3000
+      - gate--app_net
     stop_grace_period: 0s
 
-  njs-tools-dev:
-    container_name: tools-njs-tools-dev
+  njs-dev:
     build:
-      context: ./njs-tools/next-app
+      context: ./njs/next-app
       dockerfile: dev.Dockerfile
     restart: always
-    ports:
-      - 3007:3000
-    networks:
-      - t3lls_gate--app_net
-    volumes:
-      - ./njs-tools/next-app:/app
     env_file:
-      - ./njs-tools/.env
+      - ./njs/.env
+    networks:  # internal port 3000
+      - gate--app_net
+    volumes:
+      - ./njs/next-app/src:/app/src
+      - ./njs/next-app/public:/app/public
+      - ./njs/next-app/next.config.js:/app/next.config.js
+      - ./njs/next-app/tsconfig.json:/app/tsconfig.json
     stop_grace_period: 0s
 
-  db-tools:
+  db:
     build:
-      context: ./db-tools
+      context: ./db
       dockerfile: Dockerfile
     restart: unless-stopped
-    networks: # internal port 5432
-      - api-tools--db_net
-      - db-tools--adminer_net
-    volumes:
-      - ./db-tools/data:/var/lib/postgresql/data        # Add data mount
-      - ./db-tools/schema:/var/lib/postgresql/schema    # Add schema mount
-      - ./db-tools/exports:/var/lib/postgresql/exports  # Add exports mount
-    environment:
-      POSTGRES_USER: manualuser
-      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-      POSTGRES_DB: tools
     secrets:
-      - db_password
-
-  db-tools-adminer:
-    container_name: tools-db-tools-adminer
+      - postgres_password
+    environment:
+      POSTGRES_DB: tools_db
+      POSTGRES_USER: tools_user
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    networks: # internal port 5432
+      - api--db_net
+      - db--adminer_net
+    volumes:
+      - ./db/data:/var/lib/postgresql/18/docker   # Add data mount
+      - ./db/schema:/var/lib/postgresql/schema    # Add schema mount
+      - ./db/exports:/var/lib/postgresql/exports  # Add exports mount
+  
+  db-adminer:
     image: adminer
     restart: always
     networks: # internal port 8080
-      - t3lls_gate--adminer_net
-      - db-tools--adminer_net
+      - gate--adminer_net
+      - db--adminer_net
 
-  api-tools:
+  api:
     build:
-      context: ./api-tools
+      context: ./api
       dockerfile: Dockerfile
     restart: always
-    networks: # internal port 8000
-      - t3lls_gate--api_net
-      - api-tools--db_net
-    volumes:
-      - ./api-tools/t3_code:/app/t3_code
-      - ./api-tools/.vscode-server:/root/.vscode-server
+    secrets:
+      - postgres_connection
     environment:
       - PYTHONPATH=/app/t3_code
-    secrets:
-      - db_password
+    networks: # internal port 8000
+      - gate--api_net
+      - api--db_net
+    volumes:
+      - ./api/t3_code:/app/t3_code
+      - ./api/.vscode-server:/root/.vscode-server
