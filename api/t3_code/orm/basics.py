@@ -1,22 +1,41 @@
 import os
+import time
+import logging
 import sqlalchemy
 from sqlalchemy import MetaData
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
-from t3_code.utility.general_purpose import read_docker_secret
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # Database connection details
-DB_USER = "manualuser"                              # Username
-DB_PASSWORD = read_docker_secret('db_password')     # Read password from Docker secret
-DB_HOST = "tools-db-tools-1"                        # This is your container name
-DB_PORT = "5432"                                    # Postgres default port
-DB_NAME = "tools"                                   # Name of the Database
+def read_raw_docker_secret(secret_name):
+    try:
+        with open(f'/run/secrets/{secret_name}', 'r') as secret_file:
+            return secret_file.read().strip()
+    except IOError:
+        return os.environ.get(f'SECRET_{secret_name.upper()}', '')
 
-# Note the async postgresql driver (postgresql+asyncpg://)
-DATABASE_URL = f"postgresql+asyncpg://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+# Read the full DATABASE_URL from Docker secrets or environment variable
+DATABASE_URL = read_raw_docker_secret('postgres_connection')
 
-engine = create_async_engine(DATABASE_URL)
+# Retry loop for database engine creation
+engine = None
+for attempt in range(1, 6):
+    try:
+        engine = create_async_engine(DATABASE_URL)
+        logger.info(f"Database engine created successfully on attempt {attempt}.")
+        break
+    except Exception as e:
+        logger.error(f"Attempt {attempt} failed to create database engine: {e}")
+        if attempt < 5:
+            logger.info("Retrying in 5 seconds...")
+            time.sleep(5)
+        else:
+            logger.critical("All 5 attempts to create database engine failed. Raising exception.")
+            raise
 
 # Load the database schema
 metadata = MetaData()

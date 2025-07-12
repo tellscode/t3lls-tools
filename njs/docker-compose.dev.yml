@@ -18,6 +18,8 @@ services:
     volumes:
       - ./next-app/src:/app/src
       - ./next-app/public:/app/public
+      - ./next-app/next.config.js:/app/next.config.js
+      - ./next-app/tsconfig.json:/app/tsconfig.json
     restart: always
     ports:
       - 3000:3000

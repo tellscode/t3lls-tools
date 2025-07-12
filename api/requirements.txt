@@ -5,4 +5,4 @@ fastapi==0.115.12           # High-performance web framework
 python-multipart==0.0.20    # Multipart Parser (required for file uploads)
 
 SQLAlchemy==2.0.40          # SQL toolkit and ORM
-asyncpg==0.30.0             # PostgreSQL Async Driver
+asyncpg==0.31.0             # PostgreSQL Async Driver
