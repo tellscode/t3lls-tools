@@ -1,0 +1,203 @@
+$primary-color: rgb(249, 137, 0);
+$secondary-color: rgb(58, 57, 57);
+
+.picker {
+    align-items: center;
+    background: rgba(58, 57, 57, 0.12);
+    border-bottom: 1px solid rgba(249, 137, 0, 0.28);
+    border-top: 1px solid rgba(249, 137, 0, 0.28);
+    box-sizing: border-box;
+    color: rgb(222, 222, 222);
+    display: flex;
+    font-family: Consolas, Menlo, Monaco, 'Liberation Mono', 'Courier New', monospace;
+    gap: 16px;
+    justify-content: center;
+    padding: 14px 10px 12px;
+}
+
+.wheelsRow {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    min-width: 118px;
+}
+
+.wheelGroup {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.wheelViewport {
+    height: 146px;
+    position: relative;
+}
+
+.wheelLabel {
+    color: rgb(100, 100, 100);
+    display: block;
+    font-size: 9px;
+    height: 14px;
+    letter-spacing: 1.4px;
+    line-height: 14px;
+    margin-bottom: 7px;
+}
+
+.wheel {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    position: relative;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 24%, black 76%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 24%, black 76%, transparent);
+}
+
+.wheel::-webkit-scrollbar {
+    display: none;
+}
+
+.wheel::before, .wheel::after {
+    content: '';
+    display: block;
+    height: 58px;
+}
+
+.wheelOption, .wheelOptionNear, .wheelOptionFar, .wheelOptionSelected {
+    background: none;
+    border: 0;
+    color: rgb(100, 100, 100);
+    cursor: pointer;
+    display: block;
+    font: inherit;
+    height: 28px;
+    line-height: 28px;
+    margin: 0 auto;
+    padding: 0;
+    scroll-snap-align: center;
+    width: 100%;
+}
+
+.picker .wheelOption:hover, .picker .wheelOptionNear:hover, .picker .wheelOptionFar:hover, .picker .wheelOptionSelected {
+    color: $primary-color;
+}
+
+.picker button:hover,
+.picker button:focus-visible,
+.picker button:active {
+    color: $primary-color !important;
+}
+
+.picker .wheelOption {
+    font-size: 0.72rem;
+}
+
+.picker .wheelOptionFar {
+    color: rgb(125, 125, 125);
+    font-size: 0.8rem;
+}
+
+.picker .wheelOptionNear {
+    color: rgb(160, 160, 160);
+    font-size: 0.9rem;
+}
+
+.picker .wheelOptionSelected {
+    background: transparent;
+    color: $primary-color;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.wheelFade {
+    background: linear-gradient(to bottom, rgba(22, 10, 0, 0.7), transparent 42%, transparent 58%, rgba(22, 10, 0, 0.7));
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 1;
+}
+
+.calendar {
+    align-self: center;
+    box-sizing: border-box;
+    border-left: 1px solid rgba(58, 57, 57, 0.8);
+    border-right: 1px solid rgba(58, 57, 57, 0.8);
+    margin: 0;
+    flex: 0 0 204px;
+    height: 204px;
+    min-height: 204px;
+    min-width: 190px;
+    overflow: hidden;
+    padding: 18.5px 12px 8.5px;
+    transition: border-color 180ms ease;
+}
+
+.weekdays, .calendarGrid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    justify-items: center;
+    text-align: center;
+    width: 100%;
+}
+
+.calendarGrid {
+    grid-auto-rows: 26px;
+    grid-template-rows: repeat(6, 26px);
+    height: 156px;
+}
+
+.weekdays {
+    color: rgb(100, 100, 100);
+    font-size: 10px;
+    height: 14px;
+    line-height: 14px;
+    margin-bottom: 7px;
+}
+
+.weekdays span {
+    width: 26px;
+}
+
+.day, .daySelected {
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: rgb(180, 180, 180);
+    cursor: pointer;
+    font: inherit;
+    height: 26px;
+    justify-self: center;
+    line-height: 26px;
+    padding: 0;
+    width: 26px;
+}
+
+.picker .day:hover {
+    color: $primary-color;
+}
+
+.picker .day {
+    font-size: 0.72rem;
+}
+
+.picker .daySelected {
+    background: transparent;
+    color: $primary-color;
+    font-size: 0.78rem;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .picker {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .wheelsRow {
+        width: 100%;
+    }
+}

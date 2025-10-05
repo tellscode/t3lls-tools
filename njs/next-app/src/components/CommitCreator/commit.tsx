@@ -1,10 +1,9 @@
-import Head from 'next/head'
-import Image from 'next/image'
 import styles from './commit.module.scss'
 import { useState, useEffect } from 'react';
 import React from 'react';
+import DateTimePicker from '../multi purpose/DateTimePicker/DateTimePicker';
 
-// Format date for datetime-local input
+// Format the browser-local date and offset used by the generated git command.
 const formatDate = (date: Date): string => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -12,11 +11,15 @@ const formatDate = (date: Date): string => {
     const hours = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');
     const seconds = String(date.getSeconds()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+    const offset = -date.getTimezoneOffset();
+    const sign = offset >= 0 ? '+' : '-';
+    const offsetHours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0');
+    const offsetMinutes = String(Math.abs(offset) % 60).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${sign}${offsetHours}${offsetMinutes}`;
 };
 
 export default function CommitCreator() {
-    const [dateTime, setDateTime] = useState<Date | null>(new Date());
+    const [dateTime, setDateTime] = useState<Date | null>(null);
     const [message, setMessage] = useState("");
     const [command, setCommand] = useState("");
     const [allowTrue, setAllowTrue] = useState(false);
@@ -24,6 +27,12 @@ export default function CommitCreator() {
     const [osType, setOsType] = useState<'linux' | 'windows'>('linux');
     const [addAll, setAddAll] = useState(false);
     const [prevAddAll, setPrevAddAll] = useState(false);
+    const [animatePicker, setAnimatePicker] = useState(false);
+    const [pickerVersion, setPickerVersion] = useState(0);
+
+    useEffect(() => {
+        setDateTime(new Date());
+    }, []);
 
     useEffect(() => {
         let messageString = "";
@@ -54,7 +63,18 @@ export default function CommitCreator() {
             const currentYear = new Date().getFullYear();
             newDate.setFullYear(currentYear - 5 + Math.floor(Math.random() * 10));
         }
+        setAnimatePicker(true);
         setDateTime(newDate);
+        window.setTimeout(() => setAnimatePicker(false), 700);
+    };
+
+    const resetDate = () => {
+        const now = new Date();
+        now.setMilliseconds(0);
+        setAnimatePicker(true);
+        setPickerVersion(version => version + 1);
+        setDateTime(now);
+        window.setTimeout(() => setAnimatePicker(false), 700);
     };
 
     return (
@@ -74,38 +94,7 @@ export default function CommitCreator() {
                 <div>
                     <p className={styles.box_title}>DATE & TIME</p>
                     <div className={styles.date_container}>
-                        <br />
-                        <div className={styles.date_field_container} onClick={e => {
-                            const input = e.currentTarget.querySelector('input');
-                            if (input) input.showPicker();
-                            e.preventDefault();
-                        }}>
-                            <input 
-                                type="datetime-local" 
-                                className={styles.no_box_time}
-                                value={dateTime ? formatDate(dateTime) : ''}
-                                onChange={e => {
-                                    if (e.target.value) {
-                                        const selectedDateTime = new Date(e.target.value);
-                                        const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-                                        const isFirefox = navigator.userAgent.toLowerCase().indexOf('firefox') > -1;
-                                        if (isSafari || isFirefox) {
-                                            const currentTime = selectedDateTime.toTimeString().slice(0,5);
-                                            const userTime = window.prompt('Adjust time (HH:MM):', currentTime);
-                                            if (userTime && /^\d{2}:\d{2}$/.test(userTime)) {
-                                                const [h, m] = userTime.split(":").map(Number);
-                                                selectedDateTime.setHours(h);
-                                                selectedDateTime.setMinutes(m);
-                                            }
-                                        }
-                                        setDateTime(selectedDateTime);
-                                    }
-                                }}
-                                onMouseDown={e => e.preventDefault()}
-                                style={{ userSelect: 'none' }}
-                            />
-                        </div>
-                        <br />
+                        {dateTime && <DateTimePicker value={dateTime} onChange={setDateTime} animateOnChange={animatePicker} resetKey={pickerVersion} />}
                         <div className={styles.random_options}>
                             <div className={styles.checkboxes} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 24px', maxWidth: '220px' }}>
                                 {[0,1,2].map(i => (
@@ -134,7 +123,7 @@ export default function CommitCreator() {
                             </button>
                         </div>
                         <div style={{ marginTop: '10px' }}></div>
-                        <button onClick={() => setDateTime(new Date())} className={styles.no_box}>
+                        <button onClick={resetDate} className={styles.no_box}>
                             ↻ reset to current date
                         </button>
                     </div>
