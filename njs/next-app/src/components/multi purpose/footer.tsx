@@ -1,26 +1,23 @@
-import Head from 'next/head'
-import Image from 'next/image' // better than <img> tag
-import styles from './footer.module.scss'
+import styles from './footer.module.scss';
 
-import { useState, useEffect, useRef } from 'react';
+type FooterProps = {
+    left?: string;
+    right?: string;
+    background?: string;
+    foreground?: string;
+};
 
-export default function Footer({ left, right, background, foreground }) {
+export default function Footer({ left = 't3lls / software tools', right = 'local workspace' }: FooterProps) {
 
     return (
-        <div>
-            <div className={styles.header_box} style={{backgroundColor: background}}>
-                <p className={styles.header_text} style={{color: foreground, textAlign: 'left'}}>
-                    {left}
-                </p>
-                <div className={styles.box}>
-                    <a href="https://www.t3l.ls" target="_blank">
-                        <img className={styles.t3} src="/data/media/icons/t3lls/t3.svg" height="16px"/>
-                    </a>
-                </div>
-                <p className={styles.header_text} style={{color: foreground, textAlign: 'right'}}>
-                    {right}
-                </p>
+        <footer className={styles.footer}>
+            <div className={styles.footerInner}>
+                <span>t3lls | Software Solutions</span>
+                <a className={styles.footerMark} href="https://t3lls.com" aria-label="Visit t3lls.com">
+                    <img src="/t3.svg" alt="t3lls logo" />
+                </a>
+                <span>&copy; t3lls by Tell Hensel</span>
             </div>
-        </div>
-    )
+        </footer>
+    );
 }
