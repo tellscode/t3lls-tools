@@ -1,5 +1,6 @@
 import styles from './DateTimePicker.module.scss';
 import ScrollWheel from './ScrollWheel';
+import { useEffect, useRef, useState } from 'react';
 
 type DateTimePickerProps = {
     value: Date;
@@ -18,6 +19,8 @@ const seconds = Array.from({ length: 60 }, (_, index) => index);
 const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
 
 export default function DateTimePicker({ value, onChange, animateOnChange = false, resetKey }: DateTimePickerProps) {
+    const pickerRef = useRef<HTMLDivElement>(null);
+    const [isCompact, setIsCompact] = useState(false);
     const year = value.getFullYear();
     const month = value.getMonth();
     const day = value.getDate();
@@ -38,12 +41,24 @@ export default function DateTimePicker({ value, onChange, animateOnChange = fals
         onChange(next);
     };
 
-    const wheelProps = { syncKey: value.getTime(), resetKey, animateOnChange };
+    useEffect(() => {
+        const picker = pickerRef.current;
+        if (!picker) return;
+
+        const updateLayout = () => setIsCompact(picker.clientWidth < 760);
+        updateLayout();
+
+        const observer = new ResizeObserver(updateLayout);
+        observer.observe(picker);
+        return () => observer.disconnect();
+    }, []);
+
+    const wheelProps = { syncKey: value.getTime(), resetKey, animateOnChange, orientation: isCompact ? 'horizontal' as const : 'vertical' as const };
 
     return (
-        <div className={styles.picker}>
+        <div ref={pickerRef} className={`${styles.picker} ${isCompact ? styles.pickerCompact : ''}`}>
             <div className={styles.wheelsRow}>
-                <ScrollWheel {...wheelProps} label="YEAR" values={years} value={year} formatValue={String} cyclic onChange={nextYear => updateDate({ year: nextYear })} />
+                <ScrollWheel {...wheelProps} label="YEAR" values={years} value={year} formatValue={String} onChange={nextYear => updateDate({ year: nextYear })} />
                 <ScrollWheel {...wheelProps} label="MONTH" values={months} value={month} formatValue={monthIndex => monthNames[monthIndex].slice(0, 3)} onChange={nextMonth => updateDate({ month: nextMonth })} />
             </div>
             <div className={styles.calendar}>
@@ -67,8 +82,8 @@ export default function DateTimePicker({ value, onChange, animateOnChange = fals
             </div>
             <div className={styles.wheelsRow}>
                 <ScrollWheel {...wheelProps} label="HOUR" values={hours} value={value.getHours()} cyclic onChange={nextHours => updateDate({ hours: nextHours })} />
-                <ScrollWheel {...wheelProps} label="MINUTE" values={minutes} value={value.getMinutes()} cyclic onChange={nextMinutes => updateDate({ minutes: nextMinutes })} />
-                <ScrollWheel {...wheelProps} label="SECOND" values={seconds} value={value.getSeconds()} cyclic onChange={nextSeconds => updateDate({ seconds: nextSeconds })} />
+                <ScrollWheel {...wheelProps} label="MIN" values={minutes} value={value.getMinutes()} cyclic onChange={nextMinutes => updateDate({ minutes: nextMinutes })} />
+                <ScrollWheel {...wheelProps} label="SEC" values={seconds} value={value.getSeconds()} cyclic onChange={nextSeconds => updateDate({ seconds: nextSeconds })} />
             </div>
         </div>
     );

@@ -1,46 +1,112 @@
-$primary-color: rgb(249, 137, 0);
-$secondary-color: rgb(58, 57, 57);
+$primary-color: var(--amber);
+$secondary-color: var(--line);
 
 .picker {
     align-items: center;
-    background: rgba(58, 57, 57, 0.12);
-    border-bottom: 1px solid rgba(249, 137, 0, 0.28);
-    border-top: 1px solid rgba(249, 137, 0, 0.28);
     box-sizing: border-box;
-    color: rgb(222, 222, 222);
+    color: var(--text);
     display: flex;
+    flex-wrap: nowrap;
     font-family: Consolas, Menlo, Monaco, 'Liberation Mono', 'Courier New', monospace;
-    gap: 16px;
+    gap: 20px;
     justify-content: center;
-    padding: 14px 10px 12px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 14px 16px 12px;
+}
+
+.picker:not(.pickerCompact) {
+    align-items: flex-start;
+}
+
+.pickerCompact {
+    align-items: stretch;
+    display: grid;
+    gap: 12px;
+    justify-content: stretch;
+    overflow-x: visible;
+}
+
+.pickerCompact .wheelsRow {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    width: 100%;
+}
+
+.pickerCompact .wheelsRow:last-child {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.pickerCompact .wheelGroupHorizontal {
+    flex: 1 1 0;
+    max-width: none;
+    width: 100%;
+}
+
+.pickerCompact .wheelGroupHorizontal .wheelViewport {
+    width: 100%;
+}
+
+.pickerCompact .calendar {
+    flex: none;
+    margin: 0 auto;
+    max-width: 276px;
+    min-width: 0;
+    width: 100%;
 }
 
 .wheelsRow {
     display: flex;
-    gap: 6px;
+    flex: 0 0 auto;
+    gap: 10px;
     justify-content: center;
-    min-width: 118px;
+    min-width: 0;
+    padding-top: 20px;
+    width: max-content;
+}
+
+.pickerCompact .wheelsRow {
+    padding-top: 0;
 }
 
 .wheelGroup {
-    flex: 1;
+    color: var(--text);
+    flex: 0 0 var(--wheel-content-width);
+    font-family: Consolas, Menlo, Monaco, 'Liberation Mono', 'Courier New', monospace;
+    max-width: var(--wheel-content-width);
     min-width: 0;
     text-align: center;
+    width: var(--wheel-content-width);
+}
+
+.wheelGroupHorizontal {
+    flex: 1 1 100%;
+    max-width: 100%;
+    width: 100%;
 }
 
 .wheelViewport {
-    height: 146px;
+    height: 207px;
+    margin: 0 auto;
     position: relative;
+    width: var(--wheel-content-width);
+}
+
+.wheelGroupHorizontal .wheelViewport {
+    height: 38px;
+    width: 100%;
 }
 
 .wheelLabel {
-    color: rgb(100, 100, 100);
+    color: var(--muted-2);
     display: block;
-    font-size: 9px;
-    height: 14px;
+    font-size: 10px;
+    height: 16px;
     letter-spacing: 1.4px;
-    line-height: 14px;
-    margin-bottom: 7px;
+    line-height: 16px;
+    margin-bottom: 9px;
 }
 
 .wheel {
@@ -58,60 +124,98 @@ $secondary-color: rgb(58, 57, 57);
     display: none;
 }
 
+.wheelHorizontal {
+    align-items: center;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 24%, black 76%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 24%, black 76%, transparent);
+}
+
 .wheel::before, .wheel::after {
     content: '';
     display: block;
-    height: 58px;
+    height: 86px;
+}
+
+.wheelHorizontal::before,
+.wheelHorizontal::after {
+    flex: 0 0 calc(50% - (var(--wheel-content-width) / 2));
+    height: 1px;
+    width: calc(50% - (var(--wheel-content-width) / 2));
 }
 
 .wheelOption, .wheelOptionNear, .wheelOptionFar, .wheelOptionSelected {
     background: none;
     border: 0;
-    color: rgb(100, 100, 100);
+    color: var(--muted-2);
     cursor: pointer;
     display: block;
     font: inherit;
-    height: 28px;
-    line-height: 28px;
+    height: 34px;
+    line-height: 34px;
     margin: 0 auto;
     padding: 0;
     scroll-snap-align: center;
     width: 100%;
 }
 
-.picker .wheelOption:hover, .picker .wheelOptionNear:hover, .picker .wheelOptionFar:hover, .picker .wheelOptionSelected {
+.wheelHorizontal .wheelOption,
+.wheelHorizontal .wheelOptionNear,
+.wheelHorizontal .wheelOptionFar,
+.wheelHorizontal .wheelOptionSelected {
+    flex: 0 0 var(--wheel-content-width);
+    margin: 0;
+    width: var(--wheel-content-width);
+}
+
+.wheelHorizontal .wheelOption,
+.wheelHorizontal .wheelOptionNear,
+.wheelHorizontal .wheelOptionFar,
+.wheelHorizontal .wheelOptionSelected {
+    height: 34px;
+    line-height: 34px;
+}
+
+.wheelOptionSelected {
     color: $primary-color;
 }
 
-.picker button:hover,
-.picker button:focus-visible,
-.picker button:active {
+.picker .calendar button:hover,
+.picker .calendar button:focus-visible,
+.picker .calendar button:active {
     color: $primary-color !important;
 }
 
-.picker .wheelOption {
+.wheelOption {
     font-size: 0.72rem;
 }
 
-.picker .wheelOptionFar {
-    color: rgb(125, 125, 125);
+.wheelOptionFar {
+    color: var(--muted);
     font-size: 0.8rem;
 }
 
-.picker .wheelOptionNear {
-    color: rgb(160, 160, 160);
+.wheelOptionNear {
+    color: var(--text);
     font-size: 0.9rem;
 }
 
-.picker .wheelOptionSelected {
+.wheelOptionSelected {
     background: transparent;
     color: $primary-color;
-    font-size: 1rem;
+    font-size: 1.1rem;
     font-weight: bold;
 }
 
+.wheelGroupHorizontal .wheelFade {
+    background: linear-gradient(to right, rgba(16, 11, 8, 0.7), transparent 42%, transparent 58%, rgba(16, 11, 8, 0.7));
+}
+
 .wheelFade {
-    background: linear-gradient(to bottom, rgba(22, 10, 0, 0.7), transparent 42%, transparent 58%, rgba(22, 10, 0, 0.7));
+    background: linear-gradient(to bottom, rgba(16, 11, 8, 0.7), transparent 42%, transparent 58%, rgba(16, 11, 8, 0.7));
     inset: 0;
     pointer-events: none;
     position: absolute;
@@ -121,15 +225,15 @@ $secondary-color: rgb(58, 57, 57);
 .calendar {
     align-self: center;
     box-sizing: border-box;
-    border-left: 1px solid rgba(58, 57, 57, 0.8);
-    border-right: 1px solid rgba(58, 57, 57, 0.8);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
     margin: 0;
-    flex: 0 0 204px;
-    height: 204px;
-    min-height: 204px;
-    min-width: 190px;
+    flex: 0 0 276px;
+    height: 276px;
+    min-height: 276px;
+    min-width: 220px;
     overflow: hidden;
-    padding: 18.5px 12px 8.5px;
+    padding: 20px 14px 10px;
     transition: border-color 180ms ease;
 }
 
@@ -142,35 +246,35 @@ $secondary-color: rgb(58, 57, 57);
 }
 
 .calendarGrid {
-    grid-auto-rows: 26px;
-    grid-template-rows: repeat(6, 26px);
-    height: 156px;
+    grid-auto-rows: 34px;
+    grid-template-rows: repeat(6, 34px);
+    height: 204px;
 }
 
 .weekdays {
-    color: rgb(100, 100, 100);
+    color: var(--muted-2);
     font-size: 10px;
-    height: 14px;
-    line-height: 14px;
-    margin-bottom: 7px;
+    height: 16px;
+    line-height: 16px;
+    margin-bottom: 9px;
 }
 
 .weekdays span {
-    width: 26px;
+    width: 30px;
 }
 
 .day, .daySelected {
     background: none;
     border: 0;
     border-radius: 50%;
-    color: rgb(180, 180, 180);
+    color: var(--muted);
     cursor: pointer;
     font: inherit;
-    height: 26px;
+    height: 34px;
     justify-self: center;
-    line-height: 26px;
+    line-height: 34px;
     padding: 0;
-    width: 26px;
+    width: 34px;
 }
 
 .picker .day:hover {
@@ -191,13 +295,15 @@ $secondary-color: rgb(58, 57, 57);
 @media (max-width: 600px) {
     .picker {
         align-items: stretch;
-        flex-direction: column;
+        flex-direction: row;
         gap: 10px;
+        justify-content: flex-start;
         padding-left: 2px;
         padding-right: 2px;
     }
 
     .wheelsRow {
-        width: 100%;
+        flex: 0 0 auto;
+        width: auto;
     }
 }

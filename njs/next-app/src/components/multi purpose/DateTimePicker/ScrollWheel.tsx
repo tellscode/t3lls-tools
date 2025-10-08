@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type WheelEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type WheelEvent } from 'react';
 import styles from './DateTimePicker.module.scss';
 
 export type DateWheelProps = {
@@ -6,6 +6,8 @@ export type DateWheelProps = {
     syncKey?: number;
     resetKey?: number;
     animateOnChange?: boolean;
+    orientation?: 'vertical' | 'horizontal' | 'auto';
+    horizontalBreakpoint?: number;
     onChange: (value: number) => void;
 };
 
@@ -28,6 +30,8 @@ export default function ScrollWheel({
     value,
     formatValue = value => String(value).padStart(2, '0'),
     cyclic = false,
+    orientation = 'vertical',
+    horizontalBreakpoint = 720,
     syncKey,
     resetKey,
     animateOnChange = false,
@@ -42,11 +46,27 @@ export default function ScrollWheel({
     const lastWheelEventAtRef = useRef(0);
     const cycleLength = values.length;
     const renderedValues = cyclic ? Array.from({ length: renderedCycleCount }, () => values).flat() : values;
+    const contentWidth = Math.max(...values.map(option => formatValue(option).length)) + 3;
+    const wheelStyle = { '--wheel-content-width': `${contentWidth}ch` } as CSSProperties;
     const initialValueIndex = Math.max(0, values.indexOf(value));
     const initialIndex = cyclic ? cycleLength * 2 + initialValueIndex : initialValueIndex;
     const [selectedIndex, setSelectedIndex] = useState(initialIndex);
     const selectedIndexRef = useRef(initialIndex);
     const currentValueRef = useRef(value);
+    const [isHorizontal, setIsHorizontal] = useState(orientation === 'horizontal');
+
+    useEffect(() => {
+        if (orientation !== 'auto') {
+            setIsHorizontal(orientation === 'horizontal');
+            return;
+        }
+
+        const mediaQuery = window.matchMedia(`(max-width: ${horizontalBreakpoint}px)`);
+        const updateOrientation = () => setIsHorizontal(mediaQuery.matches);
+        updateOrientation();
+        mediaQuery.addEventListener('change', updateOrientation);
+        return () => mediaQuery.removeEventListener('change', updateOrientation);
+    }, [horizontalBreakpoint, orientation]);
 
     currentValueRef.current = value;
 
@@ -71,7 +91,7 @@ export default function ScrollWheel({
     const cancelProgrammaticScroll = () => {
         const wheel = wheelRef.current;
         if (programmaticScrollRef.current && wheel) {
-            wheel.scrollTo({ top: wheel.scrollTop, behavior: 'auto' });
+            wheel.scrollTo({ left: wheel.scrollLeft, top: wheel.scrollTop, behavior: 'auto' });
         }
         finishProgrammaticScroll();
     };
@@ -81,8 +101,11 @@ export default function ScrollWheel({
         const selected = wheel?.querySelector<HTMLButtonElement>(`[data-index="${index}"]`);
         if (!wheel || !selected) return;
 
-        const target = selected.offsetTop - (wheel.clientHeight - selected.offsetHeight) / 2;
-        const distance = target - wheel.scrollTop;
+        const target = isHorizontal
+            ? selected.offsetLeft - (wheel.clientWidth - selected.offsetWidth) / 2
+            : selected.offsetTop - (wheel.clientHeight - selected.offsetHeight) / 2;
+        const currentScroll = isHorizontal ? wheel.scrollLeft : wheel.scrollTop;
+        const distance = target - currentScroll;
         programmaticScrollRef.current = true;
         programmaticTargetRef.current = target;
 
@@ -91,11 +114,19 @@ export default function ScrollWheel({
             return;
         }
 
-        wheel.scrollTo({ top: target, behavior });
+        wheel.scrollTo({
+            behavior,
+            left: isHorizontal ? target : wheel.scrollLeft,
+            top: isHorizontal ? wheel.scrollTop : target,
+        });
         clearProgrammaticFallback();
         programmaticFallbackTimerRef.current = window.setTimeout(() => {
             if (wheelRef.current && programmaticTargetRef.current !== null) {
-                wheelRef.current.scrollTo({ top: programmaticTargetRef.current, behavior: 'auto' });
+                wheelRef.current.scrollTo({
+                    behavior: 'auto',
+                    left: isHorizontal ? programmaticTargetRef.current : wheelRef.current.scrollLeft,
+                    top: isHorizontal ? wheelRef.current.scrollTop : programmaticTargetRef.current,
+                });
             }
             finishProgrammaticScroll();
         }, behavior === 'smooth' ? 900 : 100);
@@ -142,7 +173,7 @@ export default function ScrollWheel({
     useEffect(() => {
         scrollToIndex(selectedIndex, animateNextScrollRef.current || animateOnChange ? 'smooth' : 'auto');
         animateNextScrollRef.current = false;
-    }, [selectedIndex, syncKey, resetKey, animateOnChange]);
+    }, [selectedIndex, syncKey, resetKey, animateOnChange, isHorizontal]);
 
     useEffect(() => () => {
         clearSettleTimer();
@@ -155,7 +186,8 @@ export default function ScrollWheel({
 
         if (programmaticScrollRef.current) {
             const target = programmaticTargetRef.current;
-            if (target === null || Math.abs(wheel.scrollTop - target) < scrollTolerance) {
+            const currentScroll = isHorizontal ? wheel.scrollLeft : wheel.scrollTop;
+            if (target === null || Math.abs(currentScroll - target) < scrollTolerance) {
                 finishProgrammaticScroll();
             }
             return;
@@ -166,11 +198,15 @@ export default function ScrollWheel({
             return;
         }
 
-        const center = wheel.scrollTop + wheel.clientHeight / 2;
+        const center = isHorizontal
+            ? wheel.scrollLeft + wheel.clientWidth / 2
+            : wheel.scrollTop + wheel.clientHeight / 2;
         const options = Array.from(wheel.querySelectorAll('button')) as HTMLButtonElement[];
         const centered = options.reduce((closest, option) => {
-            const distance = Math.abs(option.offsetTop + option.offsetHeight / 2 - center);
-            const closestDistance = Math.abs(closest.offsetTop + closest.offsetHeight / 2 - center);
+            const optionCenter = isHorizontal ? option.offsetLeft + option.offsetWidth / 2 : option.offsetTop + option.offsetHeight / 2;
+            const closestCenter = isHorizontal ? closest.offsetLeft + closest.offsetWidth / 2 : closest.offsetTop + closest.offsetHeight / 2;
+            const distance = Math.abs(optionCenter - center);
+            const closestDistance = Math.abs(closestCenter - center);
             return distance < closestDistance ? option : closest;
         }, options[0]);
 
@@ -189,13 +225,14 @@ export default function ScrollWheel({
         lastWheelEventAtRef.current = Date.now();
         cancelProgrammaticScroll();
 
-        let nextIndex = selectedIndexRef.current + (event.deltaY > 0 ? 1 : -1);
+        const delta = event.deltaX !== 0 ? event.deltaX : event.deltaY;
+        let nextIndex = selectedIndexRef.current + (delta > 0 ? 1 : -1);
         if (cyclic) {
             if (nextIndex < 0 || nextIndex >= renderedValues.length) {
                 const currentValueIndex = positiveModulo(selectedIndexRef.current, cycleLength);
                 const recenteredIndex = cycleLength * 2 + currentValueIndex;
                 setSelectedWheelIndex(recenteredIndex);
-                nextIndex = recenteredIndex + (event.deltaY > 0 ? 1 : -1);
+                nextIndex = recenteredIndex + (delta > 0 ? 1 : -1);
             }
         } else if (nextIndex < 0 || nextIndex >= values.length) {
             scheduleSettle();
@@ -210,12 +247,12 @@ export default function ScrollWheel({
     };
 
     return (
-        <div className={styles.wheelGroup}>
+        <div className={`${styles.wheelGroup} ${isHorizontal ? styles.wheelGroupHorizontal : ''}`} style={wheelStyle}>
             <span className={styles.wheelLabel}>{label}</span>
             <div className={styles.wheelViewport}>
                 <div
                     ref={wheelRef}
-                    className={styles.wheel}
+                    className={`${styles.wheel} ${isHorizontal ? styles.wheelHorizontal : ''}`}
                     role="listbox"
                     aria-label={label}
                     onScroll={selectCenteredOption}
