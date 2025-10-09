@@ -1,7 +1,29 @@
-import styles from './commit.module.scss'
-import { useState, useEffect } from 'react';
-import React from 'react';
+import styles from './commit.module.scss';
+import { useEffect, useState } from 'react';
 import DateTimePicker from '../multi purpose/DateTimePicker/DateTimePicker';
+import { CheckboxControl, RadioControl } from '../multi purpose/controls';
+import Icon from '../multi purpose/icons';
+
+type RandomPart = 'seconds' | 'minutes' | 'hours' | 'day' | 'month' | 'year';
+
+const randomParts: { key: RandomPart; label: string }[] = [
+    { key: 'year', label: 'year' },
+    { key: 'month', label: 'month' },
+    { key: 'day', label: 'day' },
+    { key: 'hours', label: 'hour' },
+    { key: 'minutes', label: 'min' },
+    { key: 'seconds', label: 'sec' },
+];
+
+const randomDifferentValue = (current: number, minimum: number, maximum: number): number => {
+    const range = maximum - minimum + 1;
+    if (range <= 1) return minimum;
+
+    const currentIndex = current >= minimum && current <= maximum ? current - minimum : -1;
+    let nextIndex = Math.floor(Math.random() * (range - 1));
+    if (currentIndex >= 0 && nextIndex >= currentIndex) nextIndex += 1;
+    return minimum + nextIndex;
+};
 
 // Format the browser-local date and offset used by the generated git command.
 const formatDate = (date: Date): string => {
@@ -29,9 +51,20 @@ export default function CommitCreator() {
     const [prevAddAll, setPrevAddAll] = useState(false);
     const [animatePicker, setAnimatePicker] = useState(false);
     const [pickerVersion, setPickerVersion] = useState(0);
+    const [copied, setCopied] = useState(false);
+    const [now, setNow] = useState(() => Date.now());
+    const [randomizeByClick, setRandomizeByClick] = useState(false);
+    const [selectedParts, setSelectedParts] = useState<Record<RandomPart, boolean>>({ year: false, month: false, day: false, hours: true, minutes: true, seconds: true });
 
     useEffect(() => {
-        setDateTime(new Date());
+        const currentDate = new Date();
+        setDateTime(currentDate);
+        setNow(currentDate.getTime());
+    }, []);
+
+    useEffect(() => {
+        const clock = window.setInterval(() => setNow(Date.now()), 1000);
+        return () => window.clearInterval(clock);
     }, []);
 
     useEffect(() => {
@@ -50,22 +83,54 @@ export default function CommitCreator() {
         setCommand(`${prefix}${addAfter}git commit ${messageString}${allow}--date=\"${dateString}\"`.trim());
     }, [dateTime, message, allowTrue, addAll, osType]);
 
-    // Helper for random date part
-    const randomizeDate = () => {
+    const applyRandomizedDate = (parts: RandomPart[]) => {
         const newDate = new Date(dateTime || new Date());
-        const getChecked = (id: string) => (document.getElementById(id) as HTMLInputElement)?.checked;
-        if (getChecked('random-seconds')) newDate.setSeconds(Math.floor(Math.random() * 60));
-        if (getChecked('random-minutes')) newDate.setMinutes(Math.floor(Math.random() * 60));
-        if (getChecked('random-hours')) newDate.setHours(Math.floor(Math.random() * 24));
-        if (getChecked('random-day')) newDate.setDate(Math.floor(Math.random() * 31) || 1);
-        if (getChecked('random-month')) newDate.setMonth(Math.floor(Math.random() * 12));
-        if (getChecked('random-year')) {
-            const currentYear = new Date().getFullYear();
-            newDate.setFullYear(currentYear - 5 + Math.floor(Math.random() * 10));
-        }
+        parts.forEach(part => {
+            if (part === 'seconds') newDate.setSeconds(randomDifferentValue(newDate.getSeconds(), 0, 59));
+            if (part === 'minutes') newDate.setMinutes(randomDifferentValue(newDate.getMinutes(), 0, 59));
+            if (part === 'hours') newDate.setHours(randomDifferentValue(newDate.getHours(), 0, 23));
+            if (part === 'day') {
+                const daysInMonth = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+                newDate.setDate(randomDifferentValue(newDate.getDate(), 1, daysInMonth));
+            }
+            if (part === 'month') {
+                const currentDay = newDate.getDate();
+                const nextMonth = randomDifferentValue(newDate.getMonth(), 0, 11);
+                newDate.setDate(1);
+                newDate.setMonth(nextMonth);
+                newDate.setDate(Math.min(currentDay, new Date(newDate.getFullYear(), nextMonth + 1, 0).getDate()));
+            }
+            if (part === 'year') {
+                const currentYear = new Date().getFullYear();
+                newDate.setFullYear(randomDifferentValue(newDate.getFullYear(), currentYear - 5, currentYear + 4));
+            }
+        });
+        newDate.setMilliseconds(0);
         setAnimatePicker(true);
         setDateTime(newDate);
         window.setTimeout(() => setAnimatePicker(false), 700);
+    };
+
+    const randomizePart = (part: RandomPart) => applyRandomizedDate([part]);
+
+    const toggleInitialCommit = (checked: boolean) => {
+        if (checked) {
+            setPrevMessage(message);
+            setPrevAddAll(addAll);
+            setAllowTrue(true);
+            setAddAll(false);
+            setMessage('init: empty commit');
+        } else {
+            setAllowTrue(false);
+            setAddAll(prevAddAll);
+            setMessage(prevMessage);
+        }
+    };
+
+    const copyCommand = async () => {
+        await navigator.clipboard.writeText(command);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1600);
     };
 
     const resetDate = () => {
@@ -77,160 +142,83 @@ export default function CommitCreator() {
         window.setTimeout(() => setAnimatePicker(false), 700);
     };
 
+    const commitIsRecent = dateTime === null || (dateTime.getTime() <= now && now - dateTime.getTime() <= 10 * 60 * 1000);
+    const selectedRandomParts = randomParts.filter(part => selectedParts[part.key]).map(part => part.key);
+
     return (
-        <div className={styles.body}>
-            <div className={styles.ratio70_30columns}>
-                <div>
-                    <p className={styles.box_title}>MESSAGE</p>
-                    <textarea 
-                        className={styles.no_box}
-                        placeholder="Enter commit message"
-                        rows={Math.max(4, (command.match(/\n/g) || []).length + 2)}
+        <main className={styles.body}>
+            <div className={styles.workspace}>
+                <section className={`${styles.panel} ${styles.messagePanel}`}>
+                    <div className={styles.panelHeader}>
+                        <div><span className={styles.eyebrow}>01 / INPUT</span><h2>Commit message</h2></div>
+                        <span className={styles.panelTag}>required</span>
+                    </div>
+                    <textarea
+                        className={styles.messageInput}
+                        placeholder="Describe the change..."
                         value={allowTrue ? 'init: empty commit' : message}
-                        onChange={e => setMessage(e.target.value)}
+                        onChange={event => setMessage(event.target.value)}
                         disabled={allowTrue}
                     />
-                </div>
-                <div>
-                    <p className={styles.box_title}>DATE & TIME</p>
-                    <div className={styles.date_container}>
+                    <div className={styles.inputMeta}><span>{message.length} characters</span><span>plain text / multiline</span></div>
+                </section>
+
+                <section className={`${styles.panel} ${styles.datePanel}`}>
+                    <div className={styles.panelHeader}>
+                        <div><span className={styles.eyebrow}>02 / TIMESTAMP</span><h2>Date & time</h2></div>
+                        <div className={styles.timeStatus} aria-live="polite">
+                            <span className={`${styles.statusOption} ${commitIsRecent ? styles.statusOptionLocalActive : ''}`}><span /> local time</span>
+                            <span className={`${styles.statusOption} ${!commitIsRecent ? styles.statusOptionSpoofedActive : ''}`}><span /> spoofed</span>
+                        </div>
+                    </div>
+                    <div className={styles.dateContainer}>
                         {dateTime && <DateTimePicker value={dateTime} onChange={setDateTime} animateOnChange={animatePicker} resetKey={pickerVersion} />}
-                        <div className={styles.random_options}>
-                            <div className={styles.checkboxes} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 24px', maxWidth: '220px' }}>
-                                {[0,1,2].map(i => (
-                                    <React.Fragment key={i}>
-                                        <label className={styles.checkbox_label} style={{ gridColumn: 1 }}>
-                                            <input
-                                                type="checkbox"
-                                                defaultChecked={true}
-                                                id={`random-${['seconds','minutes','hours'][i]}`}
-                                            />
-                                            {['seconds','minutes','hours'][i]}
-                                        </label>
-                                        <label className={styles.checkbox_label} style={{ gridColumn: 2 }}>
-                                            <input
-                                                type="checkbox"
-                                                id={`random-${['day','month','year'][i]}`}
-                                            />
-                                            {['day','month','year'][i]}
-                                        </label>
-                                    </React.Fragment>
-                                ))}
-                            </div>
-                            <div style={({ height: '5px' })}></div>
-                            <button onClick={randomizeDate} className={styles.no_box}>
-                                🎲 Randomize selected
+                    </div>
+                    <div className={styles.randomPanel}>
+                        <div className={styles.randomHeader}><div><span className={styles.eyebrow}>RANDOMIZATION</span><strong>{randomizeByClick ? 'Click a timestamp part to randomize it' : 'Choose timestamp parts to randomize'}</strong></div></div>
+                        <div className={styles.timestampToolbar}>
+                            <button type="button" className={`${styles.randomModeToggle} ${randomizeByClick ? styles.randomModeActive : ''}`} aria-pressed={randomizeByClick} onClick={() => setRandomizeByClick(previous => !previous)}>
+                                <span className={styles.randomModeMark} aria-hidden="true" /> click to randomize parts
                             </button>
-                        </div>
-                        <div style={{ marginTop: '10px' }}></div>
-                        <button onClick={resetDate} className={styles.no_box}>
-                            ↻ reset to current date
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div className={styles.ratio100columns}>
-                <div>
-                    <p className={styles.box_title}>COMMAND</p>
-                    <div className={styles.commandRow}>
-                        <textarea 
-                            className={styles.no_box + ' ' + styles.commandTextarea}
-                            placeholder="Enter command"
-                            value={command}
-                            readOnly
-                            rows={Math.max(4, (command.match(/\n/g) || []).length + 2)}
-                            style={{ fontFamily: 'inherit' }}
-                        />
-                        <div className={styles.commandActions}>
-                            <div className={styles.commandGroup}>
-                                <button
-                                    className={styles.copyButton}
-                                    onClick={() => navigator.clipboard.writeText(command)}
-                                    title="Copy command to clipboard"
-                                >
-                                    Copy Command
-                                </button>
-                            </div>
-                            <div className={styles.commandGroup} style={{margin: '0 10px'}}>
-                                <span
-                                    className={styles.initialCommitToggle + (addAll ? ' active' : '')}
-                                    style={addAll ? { color: '#f98900' } : {}}
-                                    onClick={() => { if (!allowTrue) setAddAll(v => !v); }}
-                                    tabIndex={0}
-                                    role="button"
-                                    aria-pressed={addAll}
-                                    onKeyDown={e => { if (!allowTrue && (e.key === 'Enter' || e.key === ' ')) setAddAll(v => !v); }}
-                                >
-                                    git add .
-                                </span>
-                            </div>
-                            <div className={styles.commandGroup} style={{margin: '0 10px'}}>
-                                <span
-                                    className={styles.initialCommitToggle + (allowTrue ? ' active' : '')}
-                                    style={allowTrue ? { color: '#f98900' } : {}}
-                                    onClick={() => {
-                                        if (!allowTrue) {
-                                            setPrevMessage(message);
-                                            setPrevAddAll(addAll);
-                                            setAllowTrue(true);
-                                            setAddAll(false);
-                                            setMessage('init: empty commit');
-                                        } else {
-                                            setAllowTrue(false);
-                                            setAddAll(prevAddAll);
-                                            setMessage(prevMessage);
-                                        }
-                                    }}
-                                    tabIndex={0}
-                                    role="button"
-                                    aria-pressed={allowTrue}
-                                    onKeyDown={e => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                            if (!allowTrue) {
-                                                setPrevMessage(message);
-                                                setPrevAddAll(addAll);
-                                                setAllowTrue(true);
-                                                setAddAll(false);
-                                                setMessage('init: empty commit');
-                                            } else {
-                                                setAllowTrue(false);
-                                                setAddAll(prevAddAll);
-                                                setMessage(prevMessage);
-                                            }
-                                        }
-                                    }}
-                                >
-                                    Initial Commit
-                                </span>
-                            </div>
-                            <div className={styles.commandGroup} style={{margin: '0 14px'}}>
-                                <div className={styles.osRadioGroup}>
-                                    <label className={styles.osRadioLabel + (osType === 'linux' ? ' ' + styles.selected : '')}>
-                                        <input
-                                            type="radio"
-                                            name="osType"
-                                            value="linux"
-                                            checked={osType === 'linux'}
-                                            onChange={() => setOsType('linux')}
-                                        />
-                                        Linux / Mac
-                                    </label>
-                                    <label className={styles.osRadioLabel + (osType === 'windows' ? ' ' + styles.selected : '')}>
-                                        <input
-                                            type="radio"
-                                            name="osType"
-                                            value="windows"
-                                            checked={osType === 'windows'}
-                                            onChange={() => setOsType('windows')}
-                                        />
-                                        Windows
-                                    </label>
-                                </div>
+                            {dateTime && <div className={styles.timestampParts} aria-label="Timestamp randomizer">
+                                {randomParts.map((part, index) => <span key={part.key} className={styles.timestampPartGroup}>
+                                    <button type="button" className={`${styles.timestampPart} ${!randomizeByClick && selectedParts[part.key] ? styles.timestampPartSelected : ''} ${randomizeByClick ? styles.timestampPartDirect : ''}`} onClick={() => randomizeByClick ? randomizePart(part.key) : setSelectedParts(previous => ({ ...previous, [part.key]: !previous[part.key] }))} title={randomizeByClick ? `Randomize ${part.label}` : `Toggle ${part.label}`} aria-label={randomizeByClick ? `Randomize ${part.label}` : `Toggle ${part.label} randomization`}>{part.key === 'year' ? dateTime.getFullYear() : part.key === 'month' ? String(dateTime.getMonth() + 1).padStart(2, '0') : part.key === 'day' ? String(dateTime.getDate()).padStart(2, '0') : part.key === 'hours' ? String(dateTime.getHours()).padStart(2, '0') : part.key === 'minutes' ? String(dateTime.getMinutes()).padStart(2, '0') : String(dateTime.getSeconds()).padStart(2, '0')}</button>
+                                    {index === 2 && <span className={styles.timestampDivider}>T</span>}
+                                    {index < 2 && <span className={styles.timestampDivider}>-</span>}
+                                    {index === 3 && <span className={styles.timestampDivider}>:</span>}
+                                    {index === 4 && <span className={styles.timestampDivider}>:</span>}
+                                </span>)}
+                            </div>}
+                            <div className={styles.timestampActions}>
+                                <button type="button" className={styles.actionButton} disabled={randomizeByClick || selectedRandomParts.length === 0} onClick={() => applyRandomizedDate(selectedRandomParts)}><Icon name="shuffle" size={16} /> randomize selected</button>
+                                <button type="button" className={styles.ghostButton} onClick={resetDate}><Icon name="rotate" size={15} /> reset to current date &amp; time</button>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
+
+                <section className={`${styles.panel} ${styles.commandPanel}`}>
+                    <div className={styles.panelHeader}>
+                        <div><span className={styles.eyebrow}>03 / OUTPUT</span><h2>Generated command</h2></div>
+                        <button type="button" className={styles.copyButton} onClick={copyCommand}><Icon name="copy" size={15} /> {copied ? 'copied' : 'copy command'}</button>
+                    </div>
+                    <div className={styles.commandBox}>
+                        <span className={styles.prompt}>$</span>
+                        <textarea className={styles.commandTextarea} value={command} readOnly aria-label="Generated git command" />
+                    </div>
+                    <div className={styles.commandToolbar}>
+                        <CheckboxControl id="add-all" label="git add ." checked={addAll} disabled={allowTrue} onChange={setAddAll} />
+                        <CheckboxControl id="initial-commit" label="initial commit" checked={allowTrue} onChange={toggleInitialCommit} />
+                        <div className={styles.shellGroup}>
+                            <span className={styles.eyebrow}>TARGET SHELL</span>
+                            <div className={styles.shellOptions}>
+                                <RadioControl id="linux" name="osType" label="Linux / Mac" checked={osType === 'linux'} onChange={() => setOsType('linux')} />
+                                <RadioControl id="windows" name="osType" label="Windows" checked={osType === 'windows'} onChange={() => setOsType('windows')} />
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
-        </div>
+        </main>
     );
 }

@@ -1,331 +1,477 @@
-// \\\\\\\\\\ VARIABLES ////////// \\
-$primary-color: rgb(249, 137, 0);
-$secondary-color: rgb(58, 57, 57);
-$background-color: rgb(22, 10, 0);
-$font-mono: Consolas, Menlo, Monaco, 'Liberation Mono', 'Courier New', monospace !important;
-
-// \\\\\\\\\\ GENERAL UTILITY ////////// \\
-.white {
-    color: white;
+.body {
+    min-height: calc(100vh - 139px);
+    padding: clamp(22px, 4vw, 52px) clamp(16px, 4vw, 54px);
+    position: relative;
+    z-index: 1;
 }
 
-// \\\\\\\\\\ INPUT/TEXTBOX STYLES ////////// \\
-.no_box {
-    background: none;
-    border: none;
-    color: white;
-    font-family: $font-mono;
+.workspace {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(260px, 0.78fr) minmax(520px, 1.62fr);
+    margin: 0 auto;
+    max-width: 1500px;
+}
+
+.panel {
+    background: linear-gradient(135deg, rgba(52, 38, 29, 0.92), rgba(30, 22, 18, 0.92));
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 18px 45px rgba(8, 5, 4, 0.16);
+    min-width: 0;
+    padding: clamp(16px, 2vw, 24px);
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.panel:hover {
+    border-color: var(--line-strong);
+}
+
+.panelHeader {
+    align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 13px;
+}
+
+.eyebrow {
+    color: var(--muted-2);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.57rem;
+    letter-spacing: 0.15em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.panel h2 {
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin: 5px 0 0;
+}
+
+.panelTag,
+.randomHint {
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+}
+
+.panelTag {
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 5px 8px;
+}
+
+.timeStatus {
+    align-items: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.statusOption {
+    align-items: center;
+    color: var(--muted-2);
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: 0.61rem;
+    gap: 6px;
+    opacity: 0.48;
+    white-space: nowrap;
+}
+
+.statusOption > span {
+    background: var(--muted-2);
+    border-radius: 50%;
+    height: 6px;
+    width: 6px;
+}
+
+.statusOptionLocalActive {
+    color: var(--mint);
+    opacity: 1;
+}
+
+.statusOptionLocalActive > span {
+    background: var(--mint);
+    box-shadow: 0 0 10px rgba(159, 226, 193, 0.7);
+}
+
+.statusOptionSpoofedActive {
+    color: #ff8b79;
+    opacity: 1;
+}
+
+.statusOptionSpoofedActive > span {
+    background: #ff6f61;
+    box-shadow: 0 0 10px rgba(255, 111, 97, 0.65);
+}
+
+.messagePanel {
+    display: flex;
+    flex-direction: column;
+    min-height: 338px;
+}
+
+.messageInput,
+.commandTextarea {
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    line-height: 1.8;
     outline: none;
+    resize: none;
     width: 100%;
 }
 
-// \\\\\\\\\\ DATE SECTION ////////// \\
-.date_container {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-
-    > .picker {
-        height: auto;
-        max-height: none;
-        overflow: visible;
-        width: 100%;
-    }
-    
-    button {
-        background-color: transparent;
-        border-radius: 4px;
-        color: gray;
-        cursor: pointer;
-        font-size: 1.2rem;
-        padding: 0 10px;
-        text-align: center;
-        transition: background 0.2s, color 0.2s;
-        margin-left: auto;
-        margin-right: auto;
-        display: block;
-        
-        &:hover {
-            background: none;
-            color: white;
-        }
-    }
+.messageInput {
+    flex: 1;
+    min-height: 190px;
 }
 
-.random_options {
-    display: flex;
-    flex-direction: column;
-    margin-top: 10px;
-    margin-bottom: 20px;
-    align-content: center;
-    align-items: center;
+.messageInput::placeholder {
+    color: var(--muted-2);
 }
 
-.checkboxes {
+.messageInput:disabled {
+    color: var(--amber-soft);
+}
+
+.inputMeta {
+    border-top: 1px solid var(--line);
+    color: var(--muted-2);
     display: flex;
-    flex-direction: column;
-    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    justify-content: space-between;
+    padding-top: 12px;
+}
+
+.datePanel {
+    min-height: 338px;
+}
+
+.dateContainer {
+    overflow: hidden;
+}
+
+.randomPanel {
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+    padding-top: 15px;
+}
+
+.randomHeader {
+    align-items: flex-end;
+    display: flex;
+    justify-content: space-between;
     margin-bottom: 10px;
 }
 
-.checkbox_label {
-    align-items: center;
-    color: gray;
-    cursor: pointer;
-    display: flex;
-    font-size: 1.1rem;
-    gap: 8px;
-    padding: 5px 10px;
-    text-align: left;
-    transition: all 0.3s ease;
-    
-    &:hover {
-        color: white;
-        border-radius: 4px;
-    }
-    input[type="checkbox"] {
-        margin: 0;
-    }
-}
-
-// \\\\\\\\\\ LAYOUT ////////// \\
-.body {
-    background-color: $background-color;
-    display: grid;
-    font-family: $font-mono;
-    gap: 10px;
-    height: 100%;
-    justify-content: center;
-    min-height: 200px;
-    padding: calc(1% + 10px) calc(1% + 3px);
-    grid-template-rows: calc(60% - 6px) calc(40% - 6px);
-    grid-template-columns: calc(100% - 12px);
-
-    > div {
-        border-radius: 10px;
-        display: grid;
-        gap: 10px;
-        transition: border-color 0.3s ease;
-        z-index: 10;
-
-        &.ratio70_30columns {
-            grid-template-columns: calc(50% - 5px) calc(50% - 5px);
-        }
-        &.ratio100columns {
-            grid-template-columns: 100%;
-        }
-        > div {
-            border: 2px solid $secondary-color;
-            border-radius: 10px;
-            color: rgb(222, 222, 222);
-            height: 100%;
-            min-height: 70px;
-            padding: 0 5px;
-            transition: border-color 0.3s ease;
-
-            &:hover {
-                border-color: $primary-color;
-                > .box_title {
-                    color: $primary-color;
-                }
-            }
-            > div {
-                height: 100%;
-                margin: 0px;
-                max-height: calc(100% - 31px);
-                overflow-y: auto;
-                padding: 0px;
-                &::-webkit-scrollbar {
-                    width: 4px;
-                }
-                &::-webkit-scrollbar-track {
-                    background: $secondary-color;
-                    border-radius: 2px;
-                    margin-top: -2px;
-                    margin-bottom: 6px;
-                }
-                &::-webkit-scrollbar-thumb {
-                    background: $primary-color;
-                    border-radius: 2px;
-                    margin-bottom: 6px;
-                    margin-top: 2px;
-                }
-            }
-        }
-    }
-}
-
-// \\\\\\\\\\ TITLES ////////// \\
-.box_title {
-    border-bottom: 2px solid $secondary-color;
-    border-radius: 2px;
-    color: rgb(100, 100, 100);
-    font-size: 12px;
+.randomHeader strong {
+    color: var(--text);
+    display: block;
+    font-size: 0.82rem;
     font-weight: 500;
-    letter-spacing: 1.5px;
-    margin: 9px 9px 0px 4px;
-    padding-bottom: 5px;
-    position: relative;
-    top: 0;
-    left: 0;
-    transition: color 0.3s ease;
+    margin-top: 4px;
 }
 
-// \\\\\\\\\\ SWITCH SLIDERS ////////// \\
-$switch-width: 40px;
-$switch-height: 20px;
-$slider-circle-size: 12px;
-$slider-circle-margin: 4px;
-
-.switch {
-    display: inline-block;
-    height: $switch-height;
-    position: relative;
-    width: $switch-width;
-    input {
-        height: 0;
-        opacity: 0;
-        width: 0;
-        &:checked + .slider {
-            background-color: $primary-color;
-        }
-        &:checked + .slider:before {
-            transform: translateX($slider-circle-size + $slider-circle-margin * 2);
-        }
-    }
+.timestampToolbar {
+    align-items: center;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin: 12px 0 2px;
 }
 
-// \\\\\\\\\\ COMMAND SECTION ////////// \\
-.commandRow {
-    align-items: flex-start;
+.randomModeToggle {
+    align-items: center;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    gap: 6px;
+    height: 36px;
+    padding: 9px 12px;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.randomModeToggle:hover,
+.randomModeActive {
+    background: rgba(247, 163, 43, 0.1);
+    border-color: rgba(247, 163, 43, 0.45);
+    color: var(--amber-soft);
+}
+
+.randomModeMark {
+    border: 1px solid var(--muted-2);
+    border-radius: 2px;
+    height: 10px;
+    position: relative;
+    width: 10px;
+}
+
+.randomModeActive .randomModeMark {
+    background: var(--amber);
+    border-color: var(--amber);
+}
+
+.randomModeActive .randomModeMark::after {
+    border-bottom: 1px solid var(--ink);
+    border-right: 1px solid var(--ink);
+    content: '';
+    height: 5px;
+    left: 3px;
+    position: absolute;
+    top: 1px;
+    transform: rotate(45deg);
+    width: 2px;
+}
+
+.timestampParts {
+    align-items: center;
     display: flex;
-    font-family: $font-mono;
+    flex-wrap: wrap;
+    gap: 2px;
+    justify-content: center;
+    min-width: 0;
+}
+
+.timestampPartGroup {
+    align-items: center;
+    display: inline-flex;
+    gap: 2px;
+}
+
+.timestampPart {
+    background: rgba(13, 9, 7, 0.5);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--amber-soft);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    height: 36px;
+    min-width: 2.4em;
+    padding: 9px 5px;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.timestampPart:hover,
+.timestampPart:focus-visible {
+    background: rgba(247, 163, 43, 0.12);
+    color: var(--amber-soft);
+    outline: none;
+}
+
+.timestampPart:not(.timestampPartSelected):hover,
+.timestampPart:not(.timestampPartSelected):focus-visible {
+    border-color: #b86a1d;
+}
+
+.timestampPartSelected:hover,
+.timestampPartSelected:focus-visible {
+    border-color: var(--amber);
+}
+
+.timestampPart:disabled {
+    cursor: default;
+    opacity: 0.72;
+}
+
+.timestampPartDirect {
+    border-color: var(--amber);
+    box-shadow: 0 0 10px rgba(247, 163, 43, 0.1);
+    cursor: pointer !important;
+    opacity: 1 !important;
+}
+
+.timestampPartSelected {
+    background: rgba(247, 163, 43, 0.18);
+    border-color: var(--amber);
+    box-shadow: 0 0 10px rgba(247, 163, 43, 0.16);
+    color: var(--amber-soft);
+}
+
+.timestampDivider {
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+}
+
+.timestampActions {
+    align-items: center;
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.checkboxes {
+    display: grid;
+    gap: 3px 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dateActions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px;
-    position: relative;
+    margin-top: 12px;
+}
+
+.actionButton,
+.ghostButton,
+.copyButton {
+    align-items: center;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    gap: 7px;
+    justify-content: center;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.actionButton {
+    background: var(--amber);
+    border: 1px solid var(--amber);
+    color: var(--ink);
+    padding: 9px 12px;
+}
+
+.actionButton:disabled,
+.actionButton:disabled:hover {
+    background: var(--surface-3);
+    border-color: var(--line);
+    color: var(--muted-2);
+    cursor: not-allowed;
+    transform: none;
+}
+
+.actionButton:hover {
+    background: var(--amber-soft);
+    border-color: var(--amber-soft);
+    transform: translateY(-1px);
+}
+
+.ghostButton,
+.copyButton {
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    padding: 9px 12px;
+}
+
+.ghostButton:hover,
+.copyButton:hover {
+    border-color: var(--amber);
+    color: var(--amber-soft);
+}
+
+.commandPanel {
+    grid-column: 1 / -1;
+}
+
+.commandBox {
+    align-items: flex-start;
+    background: rgba(13, 9, 7, 0.46);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: flex;
+    gap: 11px;
+    min-height: 94px;
+    padding: 15px;
+}
+
+.prompt {
+    color: var(--mint);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding-top: 3px;
 }
 
 .commandTextarea {
-    background: none;
-    border: none;
-    color: white;
-    flex: 1;
-    font-family: $font-mono;
-    outline: none;
-    text-align: left;
-}
-
-.commandActions {
-    align-items: flex-end;
-    bottom: 1rem;
-    display: flex;
-    flex-direction: row;
-    gap: 1.5rem;
-    margin: 0;
-    min-width: unset;
-    position: absolute;
-    right: 0.75rem;
-    z-index: 2;
-}
-
-.commandGroup {
-    align-items: stretch;
-    background: none;
-    border: none;
-    border-radius: 8px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 0;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
+    min-height: 60px;
+    overflow: hidden;
     padding: 0;
-    width: auto;
 }
 
-.copyButton, .initialCommitToggle {
-    @extend .no_box;
-    background: none;
-    border: none;
-    border-radius: 4px;
-    box-sizing: border-box;
-    color: $primary-color;
-    cursor: pointer;
-    display: inline;
-    font-family: inherit;
-    font-size: 1.05em;
-    margin: 0;
-    min-width: 0;
-    padding: 0 4px;
-    text-align: left;
-    transition: color 0.2s;
-    width: auto;
-}
-
-.copyButton {
-    &:hover {
-        background: none;
-        text-decoration: underline;
-        text-decoration-color: $primary-color;
-    }
-}
-
-.initialCommitToggle {
-    background: none;
-    border: none;
-    border-radius: 4px;
-    color: gray;
-    display: inline;
-    font-family: inherit !important;
-    font-size: 1.05em !important;
-    margin: 0;
-    padding: 0 4px;
-    text-decoration: none;
-    transition: color 0.3s;
-    user-select: none;
-    &:hover {
-        text-decoration: underline;
-        text-decoration-color: currentColor;
-    }
-    &.active {
-        color: $primary-color !important;
-        text-decoration: underline;
-        text-decoration-color: $primary-color;
-    }
-}
-
-.osRadioGroup {
+.commandToolbar {
     align-items: flex-start;
-    background: none;
-    border-radius: 6px;
     display: flex;
-    flex-direction: column;
-    font-family: inherit;
-    gap: 0.5rem;
-    margin: 0;
-    min-width: 100%;
-    padding: 0;
+    flex-wrap: wrap;
+    gap: 20px 30px;
+    justify-content: space-between;
+    padding-top: 16px;
 }
 
-.osRadioLabel {
-    align-items: center;
-    background: none !important;
-    border-radius: 4px;
-    color: gray;
-    cursor: pointer;
+.shellGroup {
+    display: grid;
+    gap: 7px;
+    margin-left: auto;
+}
+
+.shellOptions {
     display: flex;
-    font-family: inherit;
-    font-size: 1.05em;
-    gap: 8px;
-    margin: 0;
-    padding: 0 4px;
-    text-align: left;
-    transition: color 0.3s ease;
-    &:hover, &.selected {
-        color: $primary-color;
-        background: none !important;
+    gap: 18px;
+}
+
+@media (max-width: 850px) {
+    .workspace {
+        grid-template-columns: 1fr;
     }
-    input[type="radio"] {
-        accent-color: $primary-color;
-        margin: 0;
+
+    .commandPanel {
+        grid-column: auto;
+    }
+
+    .shellGroup {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 500px) {
+    .body {
+        padding: 18px 12px;
+    }
+
+    .checkboxes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .randomHint {
+        display: none;
+    }
+
+    .timestampToolbar {
+        align-items: stretch;
+        grid-template-columns: 1fr;
+    }
+
+    .timestampParts {
+        justify-content: flex-start;
+    }
+
+    .timestampActions {
+        justify-content: flex-start;
+    }
+
+    .shellOptions {
+        flex-direction: column;
+        gap: 6px;
     }
 }
