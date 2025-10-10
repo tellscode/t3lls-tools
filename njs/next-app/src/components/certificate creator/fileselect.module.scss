@@ -1,91 +1,74 @@
-$primary-color: rgb(249, 137, 0);
-$secondary-color: rgb(58, 57, 57);
-
 .container {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-items: center;
+    display: grid;
+    gap: 16px;
 }
 
 .main {
-    margin: 5px;
-    height: 100%;
-    text-align: center;
-    display: flex;
-    justify-content: center;
+    min-height: 128px;
+}
+
+.defaultFile,
+.uploadBox {
     align-items: center;
-    font-size: 20px;
-
-    > p {
-        margin: 0;
-    }
-}
-
-.slider_container {
-    position: relative;
-    margin: 5px;
-    height: fit-content;
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
     display: flex;
-    justify-content: center;
+    gap: 12px;
+    min-height: 128px;
+    padding: 20px;
+    transition: background 160ms ease, border-color 160ms ease;
+    width: 100%;
+}
+
+.defaultFile {
+    background: rgba(247, 163, 43, 0.05);
+    color: var(--amber-soft);
+}
+
+.defaultFile span {
+    display: grid;
+    gap: 4px;
+}
+
+.defaultFile strong,
+.uploadBox strong {
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.defaultFile small,
+.uploadBox span {
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+}
+
+.uploadBox {
     align-items: center;
-    gap: 10px;
-
-    > p {
-        margin: 0;
-    }
-}
-
-// - - - SLIDER / SWITCH - - -
-
-// Switch size variables
-$switch-width: 40px;
-$switch-height: 20px;
-$slider-circle-size: 12px;
-$slider-circle-margin: 4px;
-
-.switch {
-    margin: 0;
-    position: relative;
-    display: inline-block;
-    width: $switch-width;
-    height: $switch-height;
-
-    input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-
-        &:checked + .slider {
-            background-color: $primary-color;
-        }
-
-        &:checked + .slider:before {
-            transform: translateX($slider-circle-size + $slider-circle-margin * 2);
-        }
-    }
-}
-
-.slider {
-    position: absolute;
     cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: $secondary-color;
-    transition: .4s;
-    border-radius: $switch-height;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
 
-    &:before {
-        position: absolute;
-        content: "";
-        height: $slider-circle-size;
-        width: $slider-circle-size;
-        left: $slider-circle-margin;
-        bottom: $slider-circle-margin;
-        background-color: rgb(222, 222, 222);
-        transition: .4s;
-        border-radius: 50%;
-    }
+.uploadBox:hover {
+    background: rgba(247, 163, 43, 0.06);
+    border-color: var(--amber);
+}
+
+.uploadBox svg {
+    color: var(--amber-soft);
+}
+
+.uploadBox input {
+    height: 1px;
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+}
+
+.modeRow {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
 }
