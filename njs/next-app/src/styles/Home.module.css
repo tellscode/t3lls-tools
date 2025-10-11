@@ -1,128 +1,276 @@
 .container {
-  min-height: 100vh;
-  padding: 0 0.5rem;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
 }
 
 .main {
-  padding: 5rem 0;
   flex: 1;
+  margin: 0 auto;
+  max-width: 1608px;
+  padding: clamp(34px, 7vw, 90px) clamp(18px, 4vw, 54px) 70px;
+}
+
+.intro {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--line);
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  padding-bottom: 22px;
 }
 
-.footer {
-  width: 100%;
-  height: 100px;
-  border-top: 1px solid #eaeaea;
+.eyebrow {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+}
+
+.intro h2 {
+  color: var(--text);
+  font-size: clamp(2rem, 4vw, 4.7rem);
+  font-weight: 500;
+  letter-spacing: -0.08em;
+  line-height: 0.95;
+  margin: 15px 0 0;
+  max-width: 620px;
+}
+
+.intro p {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  margin: 0 0 5px;
+}
+
+.contentGrid {
+  align-items: start;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(280px, 0.65fr) minmax(0, 1.7fr);
+}
+
+.toolList {
+  display: grid;
+  gap: 10px;
+}
+
+.toolCard {
+  align-items: center;
+  background: linear-gradient(110deg, rgba(52, 38, 29, 0.94), rgba(30, 22, 18, 0.88));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 26px 46px minmax(0, 1fr) 22px;
+  min-height: 112px;
+  padding: 18px 20px;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.toolCard:hover {
+  background: linear-gradient(110deg, rgba(66, 46, 32, 0.98), rgba(35, 25, 19, 0.94));
+  border-color: var(--amber);
+  transform: translateX(5px);
+}
+
+.toolNumber {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  align-self: start;
+  padding-top: 4px;
+}
+
+.toolIcon {
+  align-items: center;
+  background: rgba(247, 163, 43, 0.1);
+  border: 1px solid rgba(247, 163, 43, 0.3);
+  border-radius: 7px;
+  color: var(--amber-soft);
   display: flex;
+  height: 46px;
   justify-content: center;
+  width: 46px;
+}
+
+.mint .toolIcon {
+  background: rgba(159, 226, 193, 0.09);
+  border-color: rgba(159, 226, 193, 0.28);
+  color: var(--mint);
+}
+
+.blue .toolIcon {
+  background: rgba(128, 183, 194, 0.1);
+  border-color: rgba(128, 183, 194, 0.3);
+  color: #9ed5dd;
+}
+
+.toolCopy {
+  display: grid;
+  gap: 5px;
+}
+
+.toolCopy strong {
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.toolCopy > span:last-child {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.toolMeta {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+}
+
+.toolArrow {
+  color: var(--muted-2);
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.toolCard:hover .toolArrow {
+  color: var(--amber-soft);
+  transform: translate(2px, -2px);
+}
+
+.signalPanel {
+  background: rgba(43, 31, 24, 0.72);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px;
+}
+
+.signalStatus {
   align-items: center;
-}
-
-.footer img {
-  margin-left: 0.5rem;
-}
-
-.footer a {
   display: flex;
-  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.signalStatus strong {
+  color: var(--text);
+  font-size: 1.12rem;
+  font-weight: 500;
+}
+
+.liveDot {
+  background: var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(159, 226, 193, 0.08), 0 0 16px rgba(159, 226, 193, 0.55);
+  height: 8px;
+  width: 8px;
+}
+
+.signalDescription {
+  color: var(--muted);
+  display: grid;
+  font-size: 0.84rem;
+  gap: 6px;
+  line-height: 1.6;
+  margin: 12px 0 24px;
+}
+
+.signalRows {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0;
+}
+
+.signalRows div {
   align-items: center;
-}
-
-.title a {
-  color: #0070f3;
-  text-decoration: none;
-}
-
-.title a:hover,
-.title a:focus,
-.title a:active {
-  text-decoration: underline;
-}
-
-.title {
-  margin: 0;
-  line-height: 1.15;
-  font-size: 4rem;
-}
-
-.subtitle {
-  margin: 0;
-  line-height: 1.15;
-  font-size: 2rem;
-}
-
-.title,
-.description {
-  text-align: center;
-}
-
-.description {
-  line-height: 1.5;
-  font-size: 1.5rem;
-}
-
-.code {
-  background: #fafafa;
-  border-radius: 5px;
-  padding: 0.75rem;
-  font-size: 1.1rem;
-  font-family: Menlo, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono,
-    Bitstream Vera Sans Mono, Courier New, monospace;
-}
-
-.grid {
+  border-bottom: 1px solid var(--line);
   display: flex;
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  justify-content: space-between;
+  padding: 11px 0;
+}
+
+.signalRows span {
+  color: var(--muted-2);
+}
+
+.signalRows b {
+  color: var(--amber-soft);
+  font-weight: 400;
+}
+
+.githubLink {
   align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--text);
+  display: grid;
+  gap: 11px;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  margin-top: 0;
+  padding: 11px;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.githubLink:hover {
+  background: rgba(247, 163, 43, 0.08);
+  border-color: rgba(247, 163, 43, 0.35);
+}
+
+.githubIcon {
+  align-items: center;
+  background: rgba(247, 163, 43, 0.1);
+  border: 1px solid rgba(247, 163, 43, 0.3);
+  border-radius: 6px;
+  color: var(--amber-soft);
+  display: flex;
+  height: 34px;
   justify-content: center;
-  flex-wrap: wrap;
-  max-width: 800px;
-  margin-top: 3rem;
+  width: 34px;
 }
 
-.card {
-  margin: 1rem;
-  flex-basis: 45%;
-  padding: 1.5rem;
-  text-align: left;
-  color: inherit;
-  text-decoration: none;
-  border: 1px solid #eaeaea;
-  border-radius: 10px;
-  transition: color 0.15s ease, border-color 0.15s ease;
+.githubLink strong {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-top: 4px;
 }
 
-.card:hover,
-.card:focus,
-.card:active {
-  color: #0070f3;
-  border-color: #0070f3;
-}
-
-.card h3 {
-  margin: 0 0 1rem 0;
-  font-size: 1.5rem;
-}
-
-.card p {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.5;
-}
-
-.logo {
-  height: 1em;
-}
-
-@media (max-width: 600px) {
-  .grid {
-    width: 100%;
+@media (max-width: 760px) {
+  .intro {
+    align-items: flex-start;
     flex-direction: column;
+    gap: 22px;
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .signalPanel {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .toolCard {
+    gap: 11px;
+    grid-template-columns: 20px 38px minmax(0, 1fr) 18px;
+    padding: 15px 12px;
+  }
+
+  .toolIcon {
+    height: 38px;
+    width: 38px;
+  }
+
+  .toolCopy strong {
+    font-size: 1rem;
   }
 }
