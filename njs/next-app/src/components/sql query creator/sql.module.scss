@@ -1,0 +1,247 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.body {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: minmax(290px, 0.75fr) minmax(450px, 1.25fr);
+    margin: 0 auto;
+    max-width: 1500px;
+    padding: clamp(22px, 4vw, 52px) clamp(16px, 4vw, 54px) 60px;
+    position: relative;
+    z-index: 1;
+}
+
+.builderPanel,
+.outputPanel {
+    background: linear-gradient(135deg, rgba(52, 38, 29, 0.92), rgba(30, 22, 18, 0.92));
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-width: 0;
+    padding: clamp(16px, 2vw, 24px);
+}
+
+.panelHeader {
+    align-items: flex-start;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 21px;
+    padding-bottom: 13px;
+}
+
+.eyebrow {
+    color: var(--muted-2);
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.57rem;
+    letter-spacing: 0.15em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.panelHeader h2 {
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin: 5px 0 0;
+}
+
+.status {
+    align-items: center;
+    color: var(--mint);
+    display: flex;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    gap: 7px;
+}
+
+.status span {
+    background: var(--mint);
+    border-radius: 50%;
+    height: 6px;
+    width: 6px;
+}
+
+.builderGrid {
+    display: grid;
+    gap: 13px;
+    grid-template-columns: 1fr 1fr;
+}
+
+.field {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.field > span {
+    color: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.field select,
+.field input {
+    background: rgba(13, 9, 7, 0.42);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--text);
+    min-height: 40px;
+    outline: none;
+    padding: 0 11px;
+    transition: border-color 160ms ease;
+    width: 100%;
+}
+
+.field select:focus,
+.field input:focus {
+    border-color: var(--amber);
+}
+
+.operationOptions {
+    display: grid;
+    gap: 5px;
+    min-height: 40px;
+}
+
+.fieldList {
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.fieldList > label {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 0;
+}
+
+.filterInput {
+    align-items: center;
+    background: rgba(13, 9, 7, 0.42);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    display: flex;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 11px;
+}
+
+.filterInput span {
+    color: var(--mint);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+}
+
+.filterInput input {
+    background: transparent;
+    border: 0;
+    min-height: 0;
+    padding: 0;
+}
+
+.copyButton {
+    align-items: center;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    gap: 7px;
+    padding: 8px 10px;
+    transition: border-color 160ms ease, color 160ms ease;
+}
+
+.copyButton:hover {
+    border-color: var(--amber);
+    color: var(--amber-soft);
+}
+
+.query {
+    background: rgba(13, 9, 7, 0.46);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.8;
+    margin: 0;
+    min-height: 153px;
+    overflow-x: auto;
+    padding: 17px;
+    white-space: pre-wrap;
+}
+
+.keyword {
+    color: var(--amber-soft);
+}
+
+.previewHeader {
+    align-items: center;
+    color: var(--muted-2);
+    display: flex;
+    font-family: var(--font-mono);
+    font-size: 0.59rem;
+    justify-content: space-between;
+    margin: 24px 0 10px;
+}
+
+.resultTable {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    overflow: auto;
+}
+
+.tableRow {
+    color: var(--muted);
+    display: grid;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    gap: 12px;
+    grid-template-columns: 0.35fr 1.4fr 0.8fr 1.2fr;
+    min-width: 390px;
+    padding: 11px 12px;
+}
+
+.tableRow + .tableRow {
+    border-top: 1px solid var(--line);
+}
+
+.tableHead {
+    background: rgba(247, 163, 43, 0.06);
+    color: var(--amber-soft);
+    font-size: 0.57rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.activeValue {
+    color: var(--mint);
+}
+
+@media (max-width: 850px) {
+    .body {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .body {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .builderGrid,
+    .fieldList {
+        grid-template-columns: 1fr;
+    }
+}
