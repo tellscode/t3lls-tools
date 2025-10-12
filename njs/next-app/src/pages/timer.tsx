@@ -1,11 +1,23 @@
 import Head from 'next/head'
-import Image from 'next/image'
 import customStyles from './timer.module.scss'
 
 import Segment from '../components/tooth timer/Segment';
 import Cell from '../components/tooth timer/Cell';
+import ScrollWheel from '../components/multi purpose/DateTimePicker/ScrollWheel';
+import Header from '../components/multi purpose/header';
+import Footer from '../components/multi purpose/footer';
+import Icon from '../components/multi purpose/icons';
+import { RadioControl } from '../components/multi purpose/controls';
 
 import { useState, useEffect, useRef } from 'react';
+
+const surfaceKeys = ['outer', 'chewing', 'inner'] as const;
+const surfaceMinuteOptions = Array.from({ length: 60 }, (_, index) => index);
+const surfaceSecondOptions = Array.from({ length: 60 }, (_, index) => index);
+const surfaceDurationOptions = Array.from({ length: 300 }, (_, index) => index + 1);
+
+type TimerMode = 'full' | 'surface';
+type SurfaceTimeDraft = Record<typeof surfaceKeys[number], number>;
 
 export default function Home() {
 
@@ -93,7 +105,14 @@ export default function Home() {
   const [clockwise, setClockwise] = useState(false)
 
   const [segmentOrder, setSegmentOrder] = useState(["bl", "br", "tr", "tl"]);
-  const [timeInputSafe, setTimeInputSafe] = useState(["15", "15", "15"]);
+  const [timerMode, setTimerMode] = useState<TimerMode>('full');
+  const [settingsMode, setSettingsMode] = useState<TimerMode>('full');
+  const [fullTimeDraft, setFullTimeDraft] = useState(180);
+  const [surfaceTimeDraft, setSurfaceTimeDraft] = useState<SurfaceTimeDraft>({
+    outer: 15,
+    chewing: 15,
+    inner: 15,
+  });
 
   const [showSettings, setShowSettings] = useState(false);
 
@@ -126,19 +145,20 @@ export default function Home() {
 
   const calcPercentages = (ms, config: Object) => {
     let tmp = {};
-    let time = calcTime(config) - ms;
+    let time = calcTime(config, timerMode) - ms;
 
     Object.entries(config).forEach(([surface, config]) => {
       tmp[surface] = {};
 
       segmentOrder.forEach((quadrant) => {
+        const segmentDuration = config.time;
         if (time == 0) {
           tmp[surface][quadrant] = 0;
-        } else if (time > config.time * 1000) {
+        } else if (time > segmentDuration * 1000) {
           tmp[surface][quadrant] = 1;
-          time -= config.time * 1000;
+          time -= segmentDuration * 1000;
         } else if (time > 0) {
-          tmp[surface][quadrant] = time / (config.time * 1000);
+          tmp[surface][quadrant] = time / (segmentDuration * 1000);
           time = 0;
         }
       });
@@ -200,40 +220,69 @@ export default function Home() {
   // - - - CONFIG RELATED - - -
 
   function toggleShowSettings() {
-    
+
     if (running) {
       toggleTimer();
     }
 
-    setShowSettings((previous) => !previous);
-
     if (showSettings) {
-      setOrder(clockwise, startingPoint);
+      // Settings are applied by the controls as they change.
+    } else {
+      setSettingsMode(timerMode);
+      setFullTimeDraft(Math.max(1, Math.round(calcTime(config) / 1000)));
+      setSurfaceTimeDraft(surfaceKeys.reduce((draft, surface) => ({
+        ...draft,
+        [surface]: config[surface].time,
+      }), {} as SurfaceTimeDraft));
     }
+
+    setShowSettings((previous) => !previous);
   }
 
-  function setOrder(clockwise: boolean, startingPoint: string) {
+  function getSegmentOrder(clockwise: boolean, startingPoint: string) {
     let start = basePoints[startingPoint] + (clockwise ? 0.5 : -0.5);
     let tmpOrder = [];
     for (let i = 0; i > -4 && i < 4; clockwise ? i++ : i--) {
-      tmpOrder.push(baseOrder[(start + i + 4) % 4]); // Adding 4 to handle negative values
+      tmpOrder.push(baseOrder[(start + i + 4) % 4]);
     }
 
-    Object.keys(config).forEach((surface, i) => {
-      if (config[surface].time != Number(timeInputSafe[i])) {
-        config[surface].time = Number(timeInputSafe[i]);
-        setMs(calcTime(config));
-      } else {
-        setMs(prev => prev + 1);
-        setMs(prev => prev - 1);
-      };
-    })
+    return tmpOrder;
+  }
 
-    Object.keys(config).forEach((surface, i) => {
-      config[surface].styles.reversed = (clockwise ? false : true);
+  function applySettings(
+    nextFullTimeDraft = fullTimeDraft,
+    nextSurfaceTimeDraft = surfaceTimeDraft,
+  ) {
+    const nextConfig = { ...config };
+
+    surfaceKeys.forEach((surface) => {
+      nextConfig[surface] = {
+        ...config[surface],
+        time: Math.max(1, settingsMode === 'full'
+          ? nextFullTimeDraft / (surfaceKeys.length * 4)
+          : nextSurfaceTimeDraft[surface]),
+        styles: {
+          ...config[surface].styles,
+          reversed: !clockwise,
+        },
+      };
     });
 
-    setSegmentOrder(tmpOrder);
+    setConfig(nextConfig);
+    setTimerMode(settingsMode);
+    setSegmentOrder(getSegmentOrder(clockwise, startingPoint));
+    animateDurationChange(calcTime(nextConfig));
+    setMsStop(0);
+  }
+
+  function updateSurfaceTime(surface: typeof surfaceKeys[number], seconds: number) {
+    const nextSurfaceTimeDraft = {
+      ...surfaceTimeDraft,
+      [surface]: Math.max(1, seconds),
+    };
+
+    setSurfaceTimeDraft(nextSurfaceTimeDraft);
+    applySettings(fullTimeDraft, nextSurfaceTimeDraft);
   }
 
   // - - - TIMER RELATED - - -
@@ -242,30 +291,70 @@ export default function Home() {
   const [running, setRunning] = useState(false);
   const [startTime, setStartTime] = useState(0);
   const [msStop, setMsStop] = useState(0);
+  const durationTransitionRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isDurationTransitioningRef = useRef(false);
 
 
   // calculate the time that should be counted down
   function calcTime(config: Object) {
     let tmp = 0;
 
-    Object.entries(config).forEach(([surface, config]) => {
-      tmp += config.time * 1000 * 4;
+    Object.entries(config).forEach(([surface, surfaceConfig]) => {
+      tmp += surfaceConfig.time * 1000 * 4;
     });
 
     return tmp;
   }
 
+  function animateDurationChange(targetMs: number) {
+    if (durationTransitionRef.current !== null) {
+      clearInterval(durationTransitionRef.current);
+    }
+
+    isDurationTransitioningRef.current = true;
+    const startMs = ms;
+    const difference = targetMs - startMs;
+
+    if (difference === 0) {
+      isDurationTransitioningRef.current = false;
+      setMs(targetMs);
+      return;
+    }
+
+    const startedAt = Date.now();
+    const transitionDuration = 650;
+
+    durationTransitionRef.current = setInterval(() => {
+      const progress = Math.min(1, (Date.now() - startedAt) / transitionDuration);
+      setMs(Math.round(startMs + difference * progress));
+
+      if (progress === 1) {
+        clearInterval(durationTransitionRef.current!);
+        durationTransitionRef.current = null;
+        isDurationTransitioningRef.current = false;
+      }
+    }, 16);
+  }
+
   // convert to mm:ss:ms
-  function formatTime(ms) {
+  function formatTime(ms, padMinutes = true) {
     const minutes = Math.floor(ms / 60000);
     const seconds = Math.floor((ms % 60000) / 1000);
     const milliseconds = Math.floor((ms % 1000) / 10);
 
-    const formattedMinutes = String(minutes).padStart(1, "0");
+    const formattedMinutes = padMinutes ? String(minutes).padStart(2, "0") : String(minutes);
     const formattedSeconds = String(seconds).padStart(2, "0");
     const formattedMilliseconds = String(milliseconds).padStart(2, "0");
 
     return `${formattedMinutes}:${formattedSeconds}:${formattedMilliseconds}`;
+  }
+
+  function formatTimerDisplay(ms) {
+    const minutes = Math.floor(ms / 60000);
+    const seconds = Math.floor((ms % 60000) / 1000);
+    const milliseconds = Math.floor((ms % 1000) / 10);
+
+    return `${minutes}:${String(seconds).padStart(2, "0")}:${String(milliseconds).padStart(2, "0")}`;
   }
 
   // - - - EVENT HANDLERS - - -
@@ -303,12 +392,14 @@ export default function Home() {
     };
 
     decrease();
-    setPercentages(calcPercentages(ms, config) as any);
+    if (!isDurationTransitioningRef.current) {
+      setPercentages(calcPercentages(ms, config) as any);
+    }
 
     return () => {
       clearInterval(intervalRef.current);
     };
-  }, [ms, running]);
+  }, [ms, running, config, segmentOrder, timerMode]);
 
   // - - - INIT - - -
 
@@ -317,107 +408,134 @@ export default function Home() {
     setPercentages(calcPercentages(ms, config) as any);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (durationTransitionRef.current !== null) {
+        clearInterval(durationTransitionRef.current);
+      }
+    };
+  }, []);
+
   // - - - RENDER - - -
 
+  const fullMinutes = Math.floor(fullTimeDraft / 60);
+  const fullSeconds = fullTimeDraft % 60;
+  const fullQuarterSeconds = Math.max(1, Math.round(fullTimeDraft / (surfaceKeys.length * 4)));
+
   return (
-    <div className={customStyles.container}>
+    <div className={customStyles.page}>
 
       <Head>
         <title>t3lls tooth timer</title>
-        <link rel="icon" href="/data/media/t3.ico" />
+        <link rel="icon" href="https://t3lls.com/data/media/t3.ico" />
       </Head>
 
-      <div className={customStyles.main}>
+      <Header title="Tooth Timer" />
+      <main className={customStyles.main}>
 
-        {/* Segments / Circle of the Timer */}
-        <div className={customStyles.container} onClick={toggleTimer}>
+        <div className={customStyles.timerCanvas} onClick={toggleTimer} aria-label={running ? 'Pause timer' : 'Start timer'}>
           <div className={customStyles.circles}>
-            { Object.entries(config).map(([surface, config]: any) => (
-              // - - - ITERATE OVER SURFACES - - -
+            {Object.entries(config).map(([surface, surfaceConfig]: any) => (
               <div key={surface} className={customStyles.grid2x2}>
-                { iterateOrder.map((quadrant) => (
-                  // - - - ITERATE OVER QUADRANTS - - -
+                {iterateOrder.map((quadrant) => (
                   <Segment
-                    radius={config.styles.radius}
-                    stroke={config.styles.stroke}
+                    key={`${surface}-${quadrant}`}
+                    radius={surfaceConfig.styles.radius}
+                    stroke={surfaceConfig.styles.stroke}
                     rotation={rotation[quadrant]}
                     percentage={percentages[surface][quadrant]}
-                    reversed={config.styles.reversed}
-                    background={config.styles.beforecolor}
-                    foreground={getColor(percentages[surface][quadrant], config.styles.beforecolor, config.styles.startcolor, config.styles.endcolor, config.styles.donecolor)}
+                    reversed={surfaceConfig.styles.reversed}
+                    background={surfaceConfig.styles.beforecolor}
+                    foreground={getColor(percentages[surface][quadrant], surfaceConfig.styles.beforecolor, surfaceConfig.styles.startcolor, surfaceConfig.styles.endcolor, surfaceConfig.styles.donecolor)}
                   />
                 ))}
               </div>
             ))}
           </div>
-        </div>
 
-        {/* Inside of the Timer */}
-        <div className={customStyles.inside} onClick={toggleTimer}>
-          <div className={customStyles.time}>
-            { formatTime(ms) }
-          </div>
-          <div className={customStyles.fullfilment}>
-            <Cell tag={ calcCurrentFullfilled(fullfilled)[0] } value={`${ calcCurrentFullfilled(fullfilled)[1] }/4`} width={6.7} />
-            <br></br>
-            <Cell tag="Total" value={`${ calcTotalFullfilled(fullfilled) }/${ Object.keys(config).length * 4 }`} width={4.3} />
-          </div>
-        </div>
-      </div>
-
-      {/* Settings Button */}
-      <div className={customStyles.clickable} onClick={toggleShowSettings}>
-        {
-          showSettings ? (
-            <Image className={customStyles.settingsIcon} src="/data/media/icons/cancel2.svg" alt="Settings" width={500} height={500} />
-          ) : (
-            <Image className={customStyles.settingsIcon} src="/data/media/icons/InfoGear.svg" alt="Settings" width={500} height={500} />
-          )
-        }
-      </div>
-
-      {/* Settings */}
-      { showSettings && (
-        <div className={customStyles.settingsBox}>
-          <div className={customStyles.config} >
-            <div>
-              <div className={customStyles.generalTime}>
-                <button className={customStyles.button} onClick={toggleShowSettings}>switch to advanced settings</button>
-              </div>
-              <p>Choose the starting point of the timer:</p>
-              <input type="radio" id="top" name="startingpoint" defaultChecked={startingPoint == "top"} onChange={() => setStartingPoint("top")}/>
-              <label htmlFor="top">Top</label>
-              <input type="radio" id="bottom" name="startingpoint" defaultChecked={startingPoint == "bottom"} onChange={() => setStartingPoint("bottom")}/>
-              <label htmlFor="bottom">Bottom</label>
-              <input type="radio" id="right" name="startingpoint" defaultChecked={startingPoint == "right"} onChange={() => setStartingPoint("right")}/>
-              <label htmlFor="right">Right</label>
-              <input type="radio" id="left" name="startingpoint" defaultChecked={startingPoint == "left"} onChange={() => setStartingPoint("left")}/>
-              <label htmlFor="left">Left</label>
+          <div className={customStyles.inside}>
+            <div className={customStyles.time}>
+              {formatTimerDisplay(ms)}
             </div>
-            <br/>
-            <p>Choose the rotation of the timer:</p>
-            <div>
-              <input type="radio" id="right" name="rotation" defaultChecked={clockwise} onChange={() => setClockwise(true)}/>
-              <label htmlFor="right">Clockwise</label>
-              <input type="radio" id="left" name="rotation" defaultChecked={!clockwise} onChange={() => setClockwise(false)}/>
-              <label htmlFor="left">Counter-Clockwise</label>
+            <div className={customStyles.fullfilment}>
+              <Cell tag={calcCurrentFullfilled(fullfilled)[0]} value={`${calcCurrentFullfilled(fullfilled)[1]}/4`} width={6.7} />
+              <br />
+              <Cell tag="Total" value={`${calcTotalFullfilled(fullfilled)}/${Object.keys(config).length * 4}`} width={4.3} />
             </div>
-            <br/>
-            <p>Choose the time for each surface:</p>
-            <div className={customStyles.generalTime}>
-              <input className={customStyles.textInput} type="text" id="timeInput" value={timeInputSafe[0]} onChange={(e) => setTimeInputSafe([e.target.value, timeInputSafe[1], timeInputSafe[2]])}/>
-              <input className={customStyles.textInput} type="text" id="timeInput" value={timeInputSafe[1]} onChange={(e) => setTimeInputSafe([timeInputSafe[0], e.target.value, timeInputSafe[2]])}/>
-              <input className={customStyles.textInput} type="text" id="timeInput" value={timeInputSafe[2]} onChange={(e) => setTimeInputSafe([timeInputSafe[0], timeInputSafe[1], e.target.value])}/>
-              </div>
           </div>
         </div>
-      )}
 
-      <footer className={customStyles.footer}>
-        <a href="https://t3l.ls" target="_blank" rel="noopener noreferrer">
-          © 2024 t3lls by Tell Hensel
-        </a>
-      </footer>
+        <button type="button" className={customStyles.settingsButton} onClick={toggleShowSettings} aria-label={showSettings ? 'Close settings' : 'Open settings'}>
+          <Icon name={showSettings ? 'x' : 'settings'} size={19} />
+          <span>{showSettings ? 'close' : 'settings'}</span>
+        </button>
+
+        {showSettings && (
+          <aside className={customStyles.settingsBox}>
+            <div className={customStyles.settingsHeader}><div><span className={customStyles.eyebrow}>TIMER CONFIG</span><h2>Shape the routine</h2></div><Icon name="settings" size={18} /></div>
+            <div className={customStyles.settingsSection}>
+              <span className={customStyles.settingLabel}>Starting point</span>
+              <div className={customStyles.radioGrid}>
+                <RadioControl id="start-top" name="startingpoint" label="Top" checked={startingPoint === 'top'} onChange={() => setStartingPoint('top')} />
+                <RadioControl id="start-right" name="startingpoint" label="Right" checked={startingPoint === 'right'} onChange={() => setStartingPoint('right')} />
+                <RadioControl id="start-bottom" name="startingpoint" label="Bottom" checked={startingPoint === 'bottom'} onChange={() => setStartingPoint('bottom')} />
+                <RadioControl id="start-left" name="startingpoint" label="Left" checked={startingPoint === 'left'} onChange={() => setStartingPoint('left')} />
+              </div>
+            </div>
+            <div className={customStyles.settingsSection}>
+              <span className={customStyles.settingLabel}>Direction</span>
+              <div className={customStyles.radioGrid}>
+                <RadioControl id="rotation-clockwise" name="rotation" label="Clockwise" checked={clockwise} onChange={() => setClockwise(true)} />
+                <RadioControl id="rotation-counter" name="rotation" label="Counter-clockwise" checked={!clockwise} onChange={() => setClockwise(false)} />
+              </div>
+            </div>
+            <div className={customStyles.settingsSection}>
+              <span className={customStyles.settingLabel}>TIME MODE</span>
+              <div className={customStyles.modeSwitch} role="group" aria-label="Timer duration mode">
+                <button type="button" className={`${customStyles.modeOption} ${settingsMode === 'full' ? customStyles.modeOptionActive : ''}`} aria-pressed={settingsMode === 'full'} onClick={() => setSettingsMode('full')}>full time</button>
+                <button type="button" className={`${customStyles.modeOption} ${settingsMode === 'surface' ? customStyles.modeOptionActive : ''}`} aria-pressed={settingsMode === 'surface'} onClick={() => setSettingsMode('surface')}>per surface & quarter</button>
+              </div>
+            </div>
+            {settingsMode === 'full' ? (
+              <div className={customStyles.settingsSection}>
+                <div className={customStyles.surfaceSettingHeader}><span className={customStyles.settingLabel}>TOTAL BRUSHING TIME</span><output className={customStyles.totalTimeOutput}>{formatTime(Math.round(fullTimeDraft) * 1000, false)} | {fullQuarterSeconds} sec / quarter &amp; surface</output></div>
+                <span className={customStyles.settingHint}>Divided across all twelve segments.</span>
+                <div className={customStyles.durationWheels}>
+                  <ScrollWheel label="MIN" values={surfaceMinuteOptions} value={fullMinutes} syncKey={fullTimeDraft} orientation="horizontal" onChange={minutes => {
+                    const nextFullTimeDraft = minutes * 60 + fullSeconds;
+                    setFullTimeDraft(nextFullTimeDraft);
+                    applySettings(nextFullTimeDraft, surfaceTimeDraft);
+                  }} />
+                  <ScrollWheel label="SEC" values={surfaceSecondOptions} value={fullSeconds} syncKey={fullTimeDraft} orientation="horizontal" onChange={seconds => {
+                    const nextFullTimeDraft = fullMinutes * 60 + seconds;
+                    setFullTimeDraft(nextFullTimeDraft);
+                    applySettings(nextFullTimeDraft, surfaceTimeDraft);
+                  }} />
+                </div>
+              </div>
+            ) : (
+              <div className={customStyles.surfaceSettingsGrid}>
+                {surfaceKeys.map(surface => (
+                  <div className={customStyles.settingsSection} key={surface}>
+                    <div className={customStyles.surfaceWheels}>
+                      <ScrollWheel
+                        label={`${config[surface].name} in seconds`}
+                        values={surfaceDurationOptions}
+                        value={surfaceTimeDraft[surface]}
+                        syncKey={surfaceTimeDraft[surface]}
+                        orientation="horizontal"
+                        onChange={seconds => updateSurfaceTime(surface, seconds)}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </aside>
+        )}
+
+      </main>
+      <Footer left="t3lls / routine timer" right={running ? 'session active' : 'session paused'} />
 
     </div>
   )
