@@ -145,7 +145,7 @@ export default function Home() {
 
   const calcPercentages = (ms, config: Object) => {
     let tmp = {};
-    let time = calcTime(config, timerMode) - ms;
+    let time = calcTime(config) - ms;
 
     Object.entries(config).forEach(([surface, config]) => {
       tmp[surface] = {};
