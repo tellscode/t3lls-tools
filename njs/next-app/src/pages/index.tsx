@@ -10,6 +10,7 @@ const tools = [
   { href: '/commit', label: 'Commit Creator', detail: 'Shape a dated git command', meta: 'GIT / TIMESTAMP', icon: 'terminal' as const, accent: 'amber', external: false },
   { href: '/svg-creator', label: 'SVG Tile Creator', detail: 'Paint a grid and shape its perspective', meta: 'SVG / TILE DESIGN', icon: 'spark' as const, accent: 'blue', external: false },
   { href: '/svg-slab-creator', label: 'SVG Slab Creator', detail: 'Build a see-through isometric block', meta: 'SVG / BLOCK DESIGN', icon: 'spark' as const, accent: 'blue', external: false },
+  { href: '/png-svg-to-ico', label: 'PNG / SVG to ICO', detail: 'Make crisp multi-size icons, locally', meta: 'IMAGE / ICON CONVERTER', icon: 'spark' as const, accent: 'mint', external: false },
   { href: '/timer', label: 'Tooth Timer', detail: 'A calm, visual brushing guide', meta: 'TIMER / ROUTINE', icon: 'tooth' as const, accent: 'mint', external: false },
 ];
 
