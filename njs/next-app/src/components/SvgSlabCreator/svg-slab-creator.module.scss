@@ -1,0 +1,73 @@
+.canvas {
+  min-height: 100vh;
+  background: #eee9df;
+  color: #202a36;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.page { margin: 0 auto; max-width: 1240px; padding: clamp(22px, 3.5vw, 48px) clamp(16px, 4vw, 56px) 64px; }
+.backLink { color: #77786f; display: inline-flex; font-size: 11px; gap: 10px; margin-bottom: 25px; text-decoration: none; }
+.backLink span, .eyebrow { color: #a34f31; }
+.backLink:hover { color: #202a36; }
+.intro { align-items: end; display: flex; gap: 32px; justify-content: space-between; margin-bottom: 28px; }
+.eyebrow, .kicker, .previewTag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .11em; text-transform: uppercase; }
+.eyebrow { font-size: 10px; font-weight: 700; margin: 0 0 10px; }
+.intro h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 5vw, 58px); font-weight: 400; letter-spacing: -.045em; line-height: .98; margin: 0; }
+.introCopy { color: #77786f; font-size: 13px; line-height: 1.55; margin: 0 0 3px; max-width: 300px; }
+.workspace { align-items: start; display: grid; gap: 20px; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+.controls, .previewPanel { background: #fbfaf6; border: 1px solid #d9d4c9; border-radius: 7px; box-shadow: 0 2px 8px rgb(41 39 32 / 3%); }
+.controls { padding: 22px; }
+.kicker { color: #85837b; font-size: 9px; }
+.controls h2 { font-size: 17px; margin: 10px 0; }
+.controls > p { color: #77786f; font-size: 11px; line-height: 1.55; margin: 0 0 24px; }
+.controls label { color: #77786f; display: block; font-size: 10px; margin-bottom: 7px; }
+.controls select { background: #fffefa; border: 1px solid #d9d4c9; border-radius: 4px; color: #202a36; min-height: 42px; padding: 0 11px; width: 100%; }
+.stat { align-items: center; border-bottom: 1px solid #e7e2d8; color: #77786f; display: flex; font-size: 11px; justify-content: space-between; margin-top: 15px; padding: 0 0 12px; }
+.stat strong { color: #202a36; font-size: 16px; }
+.rangeControl { margin-top: 18px; }
+.rangeHeading { align-items: center; display: flex; justify-content: space-between; }
+.rangeHeading label { color: #202a36; font-size: 10px; font-weight: 600; margin: 0; }
+.rangeHeading output, .colorControl output { color: #77786f; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; }
+.rangeControl input[type='range'] { accent-color: #a84f30; margin: 9px 0 2px; width: 100%; }
+.rangeScale { color: #96948c; display: flex; font-size: 9px; justify-content: space-between; }
+.rangeControl p { color: #89877e; font-size: 10px; line-height: 1.45; margin: 8px 0 15px; }
+.colorLabel { margin-top: 16px; }
+.colorControl { align-items: center; background: #fffefa; border: 1px solid #d9d4c9; border-radius: 4px; display: flex; gap: 10px; min-height: 40px; padding: 5px 9px; }
+.colorControl input[type='color'] { background: transparent; border: 0; cursor: pointer; height: 26px; padding: 0; width: 34px; }
+.colorControl output { color: #202a36; }
+.backgroundControl { align-items: center; display: flex; gap: 7px; }
+.backgroundControl .colorControl { flex: 1; min-width: 0; }
+.removeBackground, .restoreBackground { background: #fffefa; border: 1px solid #d9d4c9; border-radius: 4px; color: #77786f; cursor: pointer; min-height: 40px; }
+.removeBackground { font-size: 22px; line-height: 1; width: 40px; }
+.removeBackground:hover, .restoreBackground:hover { background: #f5f1e8; border-color: #aaa396; color: #202a36; }
+.restoreBackground { font-size: 10px; padding: 0 11px; }
+.sideSwitch { align-items: center; color: #77786f; cursor: pointer; display: flex !important; font-size: 10px !important; gap: 8px; margin: 16px 0 0 !important; }
+.sideSwitch input { accent-color: #a84f30; margin: 0; }
+.note { color: #89877e; font-size: 10px; line-height: 1.5; margin: 14px 0 21px; }
+.downloadButton { align-items: center; background: #202a36; border: 1px solid #202a36; border-radius: 4px; color: white; cursor: pointer; display: flex; font-size: 11px; font-weight: 650; justify-content: space-between; min-height: 40px; padding: 0 13px; width: 100%; }
+.downloadButton:hover { background: #344352; }
+.downloadPngButton { background: #fffefa; border: 1px solid #d9d4c9; border-radius: 4px; color: #202a36; cursor: pointer; font-size: 11px; font-weight: 650; margin-top: 8px; min-height: 40px; padding: 0 13px; width: 100%; }
+.downloadPngButton:hover { background: #f5f1e8; border-color: #aaa396; }
+.status { color: #528f42 !important; font-size: 10px !important; margin: 10px 0 0 !important; }
+.previewPanel { overflow: hidden; }
+.previewHeader { align-items: center; border-bottom: 1px solid #d9d4c9; display: flex; justify-content: space-between; padding: 16px 18px; }
+.previewHeader > div { display: grid; grid-template-columns: 9px auto; align-items: center; column-gap: 8px; }
+.previewHeader h2 { font-size: 13px; grid-column: 2; margin: 3px 0 0; }
+.liveDot { background: #63b94f; border-radius: 50%; grid-row: 1; height: 7px; width: 7px; }
+.previewTag { border: 1px solid #d9d4c9; border-radius: 3px; color: #77786f; font-size: 8px; padding: 6px 7px; }
+.stage { background-color: #e5e0d6; background-image: linear-gradient(45deg, #dad5cb 25%, transparent 25%), linear-gradient(-45deg, #dad5cb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #dad5cb 75%), linear-gradient(-45deg, transparent 75%, #dad5cb 75%); background-position: 0 0, 0 11px, 11px -11px, -11px 0; background-size: 22px 22px; display: grid; min-height: 460px; padding: 32px; place-items: center; }
+.stage svg { display: block; max-height: 390px; width: min(100%, 480px); }
+.previewMeta { border-top: 1px solid #d9d4c9; color: #77786f; display: flex; font-size: 10px; justify-content: space-between; padding: 12px 18px; }
+.source { border-top: 1px solid #d9d4c9; }
+.source summary { color: #77786f; cursor: pointer; font-size: 11px; padding: 12px 18px; }
+.source pre { color: #596169; font-size: 10px; line-height: 1.45; margin: 0; max-height: 260px; overflow: auto; padding: 0 18px 18px; white-space: pre; }
+
+@media (max-width: 700px) {
+  .page { padding: 22px 14px 40px; }
+  .intro { align-items: flex-start; display: block; margin-bottom: 20px; }
+  .introCopy { margin-top: 12px; }
+  .workspace { display: flex; flex-direction: column; }
+  .previewPanel { order: -1; width: 100%; }
+  .controls { width: 100%; }
+  .stage { min-height: 320px; padding: 18px; }
+}
