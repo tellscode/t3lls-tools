@@ -8,6 +8,7 @@ import Icon from '../components/multi purpose/icons'
 const tools = [
   { href: 'https://timetain.com', label: 'timetain.com', detail: 'My time management solution', meta: 'TIME / MANAGEMENT', icon: 'clock' as const, accent: 'mint', external: true },
   { href: '/commit', label: 'Commit Creator', detail: 'Shape a dated git command', meta: 'GIT / TIMESTAMP', icon: 'terminal' as const, accent: 'amber', external: false },
+  { href: '/svg-creator', label: 'SVG Tile Creator', detail: 'Paint a grid and shape its perspective', meta: 'SVG / TILE DESIGN', icon: 'spark' as const, accent: 'blue', external: false },
   { href: '/timer', label: 'Tooth Timer', detail: 'A calm, visual brushing guide', meta: 'TIMER / ROUTINE', icon: 'tooth' as const, accent: 'mint', external: false },
 ];
 
