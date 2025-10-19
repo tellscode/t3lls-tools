@@ -14,6 +14,7 @@ const navigation = [
     { href: '/', label: 'Index' },
     { href: '/commit', label: 'Commit' },
     { href: '/timer', label: 'Timer' },
+    { href: '/react-library', label: 'Library' },
 ];
 
 export default function Header({ title, background }: HeaderProps) {
