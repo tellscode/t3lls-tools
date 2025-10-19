@@ -1,0 +1,44 @@
+id: "main-privacy-page"
+project: "t3lls main site"
+moduleName: "Privacy Notice"
+kind: "page"
+sourcePath: "main/njs/next-app/src/pages/privacy.tsx"
+purpose: "Placeholder privacy-policy page."
+inputs: "None declared."
+outputs: "Next.js route /privacy displaying \"Coming soon...\"."
+sampleData: "None; fixed placeholder copy."
+usagePaths: ["Next.js route /privacy"]
+tags: ["page","privacy","placeholder"]
+code: |-
+
+  import React, { useEffect } from 'react';
+  import Head from 'next/head';
+
+  import styles from './index.module.scss';
+
+  export default function Home() {
+      
+        return (
+          <>
+            <Head>
+              <title>t3lls | Software Solutions</title>
+              <meta name="description" content="t3l.ls" />
+              <meta name="keywords" content="t3l.ls, t3lls, tells" />
+              <meta name="author" content="Tell Hensel" />
+              <meta name="copyright" content="© t3lls by Tell Hensel" />
+              <meta name="page-topic" content="t3lls" />
+              <meta name="content-language" content="EN, DE, AT, CH" />
+              <meta charSet="UTF-8" />
+              <link rel="shortcut icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+              <link rel="icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+            </Head>
+            <div className={styles.body}>
+
+              <div className={styles.h1}>
+                Coming soon...
+              </div>
+
+            </div>
+          </>
+        );
+  }

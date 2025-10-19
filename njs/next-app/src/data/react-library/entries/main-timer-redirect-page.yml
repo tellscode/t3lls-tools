@@ -1,0 +1,62 @@
+id: "main-timer-redirect-page"
+project: "t3lls main site"
+moduleName: "Timer Redirect"
+kind: "page"
+sourcePath: "main/njs/next-app/src/pages/timer.tsx"
+purpose: "Provides a redirect notice and meta refresh to the tools timer."
+inputs: "None declared."
+outputs: "Next.js route /timer with redirect target https://tools.t3l.ls/timer."
+sampleData: "Meta refresh delay is 0 seconds."
+usagePaths: ["Next.js route /timer"]
+tags: ["page","redirect","timer"]
+code: |-
+
+  import React, { useEffect } from 'react';
+  import Head from 'next/head';
+
+  import styles from './index.module.scss';
+
+  export default function Home() {
+      
+        return (
+          <>
+            <Head>
+              <title>t3lls | Software Solutions</title>
+              <meta name="description" content="t3l.ls" />
+              <meta name="keywords" content="t3l.ls, t3lls, tells" />
+              <meta name="author" content="Tell Hensel" />
+              <meta name="copyright" content="© t3lls by Tell Hensel" />
+              <meta name="page-topic" content="t3lls" />
+              <meta name="content-language" content="EN, DE, AT, CH" />
+              <meta charSet="UTF-8" />
+              <link rel="shortcut icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+              <link rel="icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+              <meta name="theme-color" content="#000000"></meta>
+              <meta http-equiv="refresh" content="0; url=https://tools.t3l.ls/timer" />
+            </Head>
+            <div className={styles.body}>
+
+              <div  className={styles.h1}>
+                  You're being redirected...
+              </div>
+
+            </div> 
+
+            <div className={styles.footer_bar}>
+
+              <a href="/legal">
+                Legal Notice / Impressum
+              </a>
+
+              <a href="/privacy">
+                Privacy Policy / Datenschutz
+              </a>
+
+              <a href="mailto:contact@t3l.ls">
+                Contact / Kontakt
+              </a>
+
+            </div>
+          </>
+        );
+  }

@@ -1,0 +1,26 @@
+id: "tools-timer-segment"
+project: "t3lls-tools"
+moduleName: "Tooth Timer Segment"
+kind: "component"
+sourcePath: "t3lls-tools/njs/next-app/src/components/tooth timer/Segment.tsx"
+purpose: "Draws one progress quadrant as SVG circles and a progress arc."
+inputs: "Inferred from destructuring and call sites: radius, stroke, rotation, percentage, reversed, background, foreground; no explicit prop type is declared."
+outputs: "SVG ring segment in a div."
+sampleData: "Timer supplies radii 180, 170, and 160; percentage is in the 0-1 range."
+usagePaths: ["t3lls-tools/njs/next-app/src/pages/timer.tsx"]
+tags: ["timer","tooth","svg","progress","segment"]
+code: |-
+  export default function Segment({ radius, stroke, rotation, percentage, reversed, background, foreground }) {
+
+    const SIZE = radius + stroke;
+    const CIRCUMFERENCE = Math.PI * radius * 8;
+
+    return (
+      <div>
+        <svg height={SIZE} width={SIZE} style={{transform: `rotate(${rotation}deg)`}}>
+            <circle r={radius} stroke={background} strokeWidth={stroke} fill="transparent" />
+            <circle r={radius} stroke={foreground} strokeWidth={stroke} fill="transparent" pathLength={CIRCUMFERENCE} strokeDasharray={`${percentage * CIRCUMFERENCE * 0.25} ${CIRCUMFERENCE}`} style={reversed ? { transform: `scaleX(-1) rotate(90deg)` } : {}} />
+        </svg> 
+      </div>
+    );
+  }

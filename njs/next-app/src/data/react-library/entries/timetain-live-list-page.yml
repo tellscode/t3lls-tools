@@ -1,0 +1,31 @@
+id: "timetain-live-list-page"
+project: "Timetain / maintime"
+moduleName: "LiveList Page"
+kind: "page"
+sourcePath: "timetain/njs/next-app/src/pages/livelist.tsx"
+purpose: "Page wrapper for the LiveList state/rendering demonstration."
+inputs: "None declared."
+outputs: "Next.js route /livelist mounting LiveList."
+sampleData: "Uses LiveList initial ref data: value1 0 and value2 \"hello\"."
+usagePaths: ["Next.js route /livelist"]
+tags: ["page","livelist","demo","state"]
+code: |-
+  import Head from 'next/head'
+  import Image from 'next/image'
+  import styles from '../styles/Home.module.css'
+
+  import LiveList from '../components/livelist/livelist'
+
+  export default function Home() {
+
+    return (
+      <div className={styles.container}>
+          <Head>
+              <title>maintime.io | Time Management</title>
+              <link rel="icon" href="https://data.t3l.ls/media/maintime.ico" />
+          </Head>
+
+          <LiveList />
+      </div>
+    )
+  }

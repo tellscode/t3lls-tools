@@ -1,0 +1,74 @@
+id: "timetain-live-list"
+project: "Timetain / maintime"
+moduleName: "LiveList"
+kind: "component"
+sourcePath: "timetain/njs/next-app/src/components/livelist/livelist.tsx"
+purpose: "Demonstrates ref-backed mutable data, parent state updates, memoized children, and key-driven child remounts."
+inputs: "None declared; buttons mutate local ref data or update local counter state."
+outputs: "Demo controls, counter text, LiveListHeader, and LiveListTask."
+sampleData: "Initial data is { value1: 0, value2: \"hello\" }; update action increments value1."
+usagePaths: ["timetain/njs/next-app/src/pages/livelist.tsx"]
+tags: ["livelist","state","ref","memo","demo"]
+code: |-
+  import React, { useState } from 'react';
+
+  import styles from './livelist.module.css'
+  import { LiveListHeader } from './livelist_header';
+  import { LiveListTask } from './livelist_task';
+
+  // Parent component that holds the data but doesn't re-render on changes
+  const DataContainer = () => {
+      const [counter, setCounter] = useState(0);
+      // Using a ref to hold mutable data that won't trigger re-renders
+      const dataRef = React.useRef({
+          value1: 0,
+          value2: 'hello'
+          //timestamp: new Date().toISOString()
+      });
+      
+      // Function to update data without causing parent re-render
+      const updateData = () => {
+          dataRef.current = {
+              ...dataRef.current,
+              value1: dataRef.current.value1 + 1,
+              // timestamp: new Date().toISOString()
+          };
+          // Force child to re-render by updating its props
+          forceUpdateChild();
+      };
+    
+      // State just for forcing child updates
+      const [childKey, setChildKey] = useState(0);
+      const forceUpdateChild = () => setChildKey(prev => prev + 1);
+    
+      return (
+          <div className="p-4">
+              <div className="space-x-4">
+              <button 
+                  onClick={updateData}
+                  className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              >
+                  Update Data (Won't Re-render Parent)
+              </button>
+              <button 
+                  onClick={() => setCounter(c => c + 1)}
+                  className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+              >
+                  Update Counter (Will Re-render Parent)
+              </button>
+              </div>
+              
+              <div className="mt-4">
+              <p className="text-gray-600">Parent Counter: {counter}</p>
+              <p className="text-gray-600">Parent Render Count (check console)</p>
+              </div>
+
+              <LiveListHeader data={dataRef.current} />
+
+              <LiveListTask data={dataRef.current} key={childKey} />
+
+          </div>
+      );
+    };
+    
+    export default DataContainer;

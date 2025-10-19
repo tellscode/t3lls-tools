@@ -1,0 +1,118 @@
+id: "timetain-home-page"
+project: "Timetain / maintime"
+moduleName: "Time Management Home"
+kind: "page"
+sourcePath: "timetain/njs/next-app/src/pages/index.tsx"
+purpose: "Shows a countdown to local midnight by default, with start/stop/reset/revert behavior for a custom elapsed timer."
+inputs: "None declared; local clock and page controls determine timer state."
+outputs: "Next.js route / with Timer component and animated custom-timer actions."
+sampleData: "Default mode counts down to the next local midnight; custom mode counts elapsed seconds."
+usagePaths: ["Next.js route /"]
+tags: ["page","time","timer","countdown","landing"]
+code: |-
+  import Head from 'next/head'
+  import styles from '../components/landing/timer.module.css'
+
+  import { useEffect, useState } from 'react';
+  import { motion } from 'framer-motion';
+
+  import Timer from '../components/landing/timer';
+
+  export default function Home() {
+
+      const [seconds, setSeconds] = useState<number>(0);
+      const [customTimerStart, setCustomTimerStart] = useState<Date | null>(null);
+      const [customTimerStopped, setCustomTimerStopped] = useState<boolean>(false);
+      const [customTimerAdd, setCustomTimerAdd] = useState<number>(0);
+      const [inputValue, setInputValue] = useState('');
+      
+      const recalculateSeconds = () => {
+          const now = new Date()
+          if (customTimerStart === null) {
+              const endOfDay = new Date(
+                  now.getFullYear(),
+                  now.getMonth(),
+                  now.getDate() + 1,
+                  0, 0, 0
+              );
+              const diffInSeconds = Math.floor((endOfDay.getTime() - now.getTime()) / 1000);
+              setSeconds(diffInSeconds);
+          } else {
+              if (!customTimerStopped) {
+                  const diffInSeconds = Math.floor((now.getTime() - customTimerStart.getTime()) / 1000 + customTimerAdd);
+                  setSeconds(diffInSeconds);
+              }
+          }
+      }
+
+      const toggleTimer = () => {
+          if (customTimerStart !== null) {
+              if (customTimerStopped) {
+                  setCustomTimerAdd(seconds);
+                  setCustomTimerStopped(false);
+                  setCustomTimerStart(new Date());
+              } else {
+                  setCustomTimerStopped(true);
+              }
+          } else {
+              alert("Time is ticking, do something with it!");
+          }
+      }
+
+      const resetTimer = () => {
+          setSeconds(0);
+          setCustomTimerAdd(0);
+          setCustomTimerStart(new Date());
+          setInputValue('');
+      }
+
+      useEffect(() => {
+          recalculateSeconds();
+          const intervalId = setInterval(recalculateSeconds, 1000);
+          return () => clearInterval(intervalId);
+      }, [customTimerStart, customTimerStopped]);
+
+    return (
+      <div className={styles.flex_column}>
+          <Head>
+              <title>maintime.io | Time Management</title>
+              <link rel="icon" href="https://data.t3l.ls/media/maintime.ico" />
+          </Head>
+
+          <main>
+              <Timer
+                  seconds={seconds} 
+                  tag={customTimerStart === null ? "seconds left in the day" : "seconds since you started"}
+                  showInput={customTimerStart !== null}
+                  stopFunction={toggleTimer}
+                  inputValue={inputValue}
+                  setInputValue={setInputValue}
+              />
+          </main>
+
+          <div className={styles.footer}>
+              {(customTimerStart !== null) ? (
+                  <>
+                      <motion.a onClick={resetTimer} whileHover={{ scale: 1.06 }}>
+                          Reset Timer
+                      </motion.a>
+                      <motion.a onClick={() => setCustomTimerStart(null)} whileHover={{ scale: 1.06 }}>
+                          Revert back to default Timer
+                      </motion.a>
+                  </>
+              ) : (
+                  <>
+                      <motion.a onClick={resetTimer} whileHover={{ scale: 1.06 }}>
+                          Start a custom Timer
+                      </motion.a>
+                  </>
+              )}
+          </div>
+
+          {/* <div style={{ position: 'fixed', bottom: '3rem' }}>
+          <a href="https://dev.watchti.me/login">Login (do not use yet)</a>
+          </div> */}
+      
+      </div>
+    )
+  }

@@ -1,0 +1,77 @@
+id: "main-parked-page"
+project: "t3lls main site"
+moduleName: "Parked Domain"
+kind: "page"
+sourcePath: "main/njs/next-app/src/pages/parked.tsx"
+purpose: "Displays a parked-domain message using a router query value or browser hostname fallback."
+inputs: "Inferred from Next router usage: optional query parameter domain; falls back to window.location.hostname."
+outputs: "Next.js route /parked showing the domain and a link-opening logo."
+sampleData: "Domain is runtime-derived; no fixed representative domain in source."
+usagePaths: ["Next.js route /parked"]
+tags: ["page","domain","parked","hostname"]
+code: |-
+
+  import React, { useState, useEffect } from 'react';
+  import Head from 'next/head';
+
+  import styles from './parked.module.scss';
+  import { useRouter } from 'next/router';
+
+  export default function Home() {
+      
+      const [clicked, setClicked] = useState(false);
+
+      const router = useRouter();
+      const { domain } = router.query;
+      const [currentDomain, setCurrentDomain] = useState<string | string[] | undefined>();
+      
+      useEffect(() => {
+          if (domain) {
+              setCurrentDomain(domain);
+          } else if (typeof window !== 'undefined') {
+              // Fallback to get domain from hostname when query param is not available
+              const hostname = window.location.hostname;
+              setCurrentDomain(hostname);
+          }
+      }, [domain]);
+
+      return (
+      <>
+          <Head>
+          <title>{currentDomain} | a t3l.ls domain</title>
+          <meta name="description" content="t3l.ls" />
+          <meta name="keywords" content="t3l.ls, t3lls, tells" />
+          <meta name="author" content="Tell Hensel" />
+          <meta name="copyright" content="© t3lls by Tell Hensel" />
+          <meta name="page-topic" content="t3lls" />
+          <meta name="content-language" content="EN, DE, AT, CH" />
+          <meta charSet="UTF-8" />
+          <link rel="favicon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+          <link rel="shortcut icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+          <link rel="icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+          </Head>
+
+          <div className={styles.parked}>
+              <div>
+                  {currentDomain ? (
+                      <>
+                          <h1>{currentDomain}</h1>
+                          <div className={styles.horizontal}>
+                              <p>a</p>
+                              <img 
+                                  src="https://t3lls.com/data/media/icons/t3lls/t3lls.svg" 
+                                  alt="t3l.ls" 
+                                  style={{ height: '2.2rem', cursor: 'pointer', marginTop: '1px' }}
+                                  onClick={() => window.open('https://t3l.ls', '_blank', 'noopener,noreferrer')}
+                              />
+                              <p>domain</p>
+                          </div>
+                      </>
+                  ) : (
+                      <p>Loading domain information...</p>
+                  )}
+              </div>
+          </div>
+      </>
+      );
+  }

@@ -1,0 +1,18 @@
+id: "timetain-app-shell"
+project: "Timetain / maintime"
+moduleName: "Next.js App Shell"
+kind: "app"
+sourcePath: "timetain/njs/next-app/src/pages/_app.tsx"
+purpose: "Loads global styles and renders the active Pages Router page."
+inputs: "Code-defined Next.js AppProps: Component and pageProps."
+outputs: "Application wrapper around every Timetain Next.js route."
+sampleData: "Imports src/styles/globals.css."
+usagePaths: ["All Timetain Next.js routes"]
+tags: ["app","shell","layout","global-styles"]
+code: |-
+  import '../styles/globals.css'
+  import type { AppProps } from 'next/app'
+
+  export default function MyApp({ Component, pageProps }: AppProps) {
+    return <Component {...pageProps} />
+  }

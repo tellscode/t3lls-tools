@@ -1,0 +1,88 @@
+id: "timetain-landing-timer"
+project: "Timetain / maintime"
+moduleName: "Landing Timer"
+kind: "component"
+sourcePath: "timetain/njs/next-app/src/components/landing/timer.tsx"
+purpose: "Displays seconds or formatted elapsed time and optionally an editable text input."
+inputs: "Code-defined TimerProps: seconds, tag, showInput, stopFunction(), inputValue, setInputValue(value: string)."
+outputs: "Timer display, hover-formatted HH:MM:SS view, click callback, and optional controlled input."
+sampleData: "The landing page supplies \"seconds left in the day\" or \"seconds since you started\"."
+usagePaths: ["timetain/njs/next-app/src/pages/index.tsx"]
+tags: ["timer","time","landing","input"]
+code: |-
+  import styles from './timer.module.css'
+  import { use, useState, useEffect } from 'react';
+
+  interface TimerProps {
+      seconds: number;
+      tag: string;
+      showInput: boolean;
+      stopFunction: () => void;
+      inputValue: string;
+      setInputValue: (value: string) => void;
+  }
+
+  export default function Timer({ seconds, tag, showInput, stopFunction, inputValue, setInputValue }: TimerProps) {
+      const [showFormatted, setShowFormatted] = useState(false);
+
+      const formatTime = (seconds) => {
+          const hours = Math.floor(seconds / 3600);
+          let remaining = seconds % 3600;
+          const minutes = Math.floor(remaining / 60);
+          remaining = remaining % 60;
+          return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remaining).padStart(2, '0')}`;
+      };
+
+      const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+          setInputValue(e.target.value);
+      };
+
+      return (
+          <div className={styles.flex_column}>
+              <div
+                  className={styles.timer}
+                  onClick={stopFunction}
+                  onMouseEnter={() => setShowFormatted(true)}
+                  onMouseLeave={() => setShowFormatted(false)}
+              >
+                  {showFormatted ? formatTime(seconds) : seconds}
+              </div>
+              <div className={styles.tag}>
+                  <div className={styles.tag_text}>
+                      {showFormatted ? tag.replace("seconds ", "") : tag}
+                  </div>
+                  {showInput && (
+                      <input
+                      className={styles.input}
+                      type="text"
+                      placeholder='type here'
+                      value={inputValue}
+                      onChange={handleInputChange}
+                      ref={(input) => {
+                        if (!input) return;
+                        
+                        // Calculate desired width
+                        const MIN_WIDTH = 50; // Set your minimum width
+                        const MAX_WIDTH = 500; // Optional maximum width
+                        const tempSpan = document.createElement('span');
+                        
+                        // Copy input's text and styles to calculate accurate width
+                        tempSpan.style.visibility = 'hidden';
+                        tempSpan.style.whiteSpace = 'pre';
+                        tempSpan.style.font = window.getComputedStyle(input).font;
+                        tempSpan.textContent = input.value || input.placeholder;
+                        
+                        document.body.appendChild(tempSpan);
+                        const contentWidth = tempSpan.getBoundingClientRect().width + 4; // + padding buffer
+                        document.body.removeChild(tempSpan);
+                    
+                        // Apply calculated width with constraints
+                        input.style.width = `${Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, contentWidth))}px`;
+                      }}
+                      style={{ minWidth: '70px' }} // Inline style as safety
+                    />
+                  )}
+              </div>
+          </div>
+      );
+  }

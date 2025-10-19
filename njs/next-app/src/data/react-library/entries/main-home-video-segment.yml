@@ -1,0 +1,74 @@
+id: "main-home-video-segment"
+project: "t3lls main site"
+moduleName: "Logo Video Hero"
+kind: "segment"
+sourcePath: "main/njs/next-app/src/pages/index.tsx"
+purpose: "Inline hero segment that plays the logo animation behind the construction notice and tools link; not a standalone component."
+inputs: "None declared; markup is inline in the page."
+outputs: "Muted autoplaying inline video, delayed fade-in message, and tools link."
+sampleData: "Video source https://t3lls.com/data/media/LogoMove2s.mp4; fade-in delay 1400 ms."
+usagePaths: ["main/njs/next-app/src/pages/index.tsx"]
+tags: ["segment","hero","video","branding"]
+code: |-
+
+  import React, { useEffect } from 'react';
+  import Head from 'next/head';
+  import styles from './index.module.scss';
+
+  export default function Home() {
+      useEffect(() => {
+          const fadeIn = document.getElementById('fade-in');
+          setTimeout(() => {
+          fadeIn.style.opacity = '1';
+          }, 1400);
+      }, []);
+
+      return (
+          <>
+          <Head>
+              <title>t3lls | Software Solutions</title>
+              <meta name="description" content="t3l.ls" />
+              <meta name="keywords" content="t3l.ls, t3lls, tells" />
+              <meta name="author" content="Tell Hensel" />
+              <meta name="copyright" content="© t3lls by Tell Hensel" />
+              <meta name="page-topic" content="t3lls" />
+              <meta name="content-language" content="EN, DE, AT, CH" />
+              <meta charSet="UTF-8" />
+              <link rel="shortcut icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+              <link rel="icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+              <meta name="theme-color" content="#000000"></meta>
+          </Head>
+
+          <div className={styles.body}>
+              <video className={styles.video} muted autoPlay playsInline>
+                  <source src="https://t3lls.com/data/media/LogoMove2s.mp4" type="video/mp4" />
+                  <p>Your browser doesn't support HTML5 video. Here is a <a href="https://t3lls.com/data/media/LogoMove2s.mp4">link to the video</a> instead.</p>
+              </video>
+              <div id="fade-in" className={styles.footer}>
+                  <div className={styles.h1}>
+                      🚧 Website is currently under construction. 🏗️
+                  </div>
+                  <div className={styles.h2}>
+                      but my <a href="https://tools.t3lls.com">tools</a> are already up
+                  </div>       
+              </div>
+          </div> 
+
+          <div className={styles.footer_bar}>
+
+              <a href="/legal">
+              Legal Notice / Impressum
+              </a>
+
+              <a href="/privacy">
+              Privacy Policy / Datenschutz
+              </a>
+
+              <a href="mailto:contact@t3l.ls">
+              Contact / Kontakt
+              </a>
+
+          </div>
+          </>
+      );
+  }

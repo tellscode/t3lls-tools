@@ -1,0 +1,26 @@
+id: "timetain-timer-segment"
+project: "Timetain / maintime"
+moduleName: "Timer Segment"
+kind: "component"
+sourcePath: "timetain/njs/next-app/src/components/Segment.tsx"
+purpose: "Draws a circular SVG progress quadrant for the brushing timer."
+inputs: "Inferred from destructuring and call sites: radius, stroke, rotation, percentage, reversed, background, foreground; no explicit prop type is declared."
+outputs: "SVG ring segment with progress arc."
+sampleData: "Timer defaults use 15 seconds for each of four quadrants on each of three surfaces."
+usagePaths: ["timetain/njs/next-app/src/pages/timer.tsx"]
+tags: ["timer","svg","progress","segment","tooth"]
+code: |-
+  export default function Segment({ radius, stroke, rotation, percentage, reversed, background, foreground }) {
+
+    const SIZE = radius + stroke;
+    const CIRCUMFERENCE = Math.PI * radius * 8;
+
+    return (
+      <div>
+        <svg height={SIZE} width={SIZE} style={{transform: `rotate(${rotation}deg)`}}>
+            <circle r={radius} stroke={background} strokeWidth={stroke} fill="transparent" />
+            <circle r={radius} stroke={foreground} strokeWidth={stroke} fill="transparent" pathLength={CIRCUMFERENCE} strokeDasharray={`${percentage * CIRCUMFERENCE * 0.25} ${CIRCUMFERENCE}`} style={reversed ? { transform: `scaleX(-1) rotate(90deg)` } : {}} />
+        </svg> 
+      </div>
+    );
+  }

@@ -1,0 +1,23 @@
+id: "timetain-timer-cell"
+project: "Timetain / maintime"
+moduleName: "Timer Cell"
+kind: "component"
+sourcePath: "timetain/njs/next-app/src/components/Cell.tsx"
+purpose: "Displays a tag and value using a caller-supplied rem width."
+inputs: "Inferred from destructuring and call sites: tag, value, width; no explicit prop type is declared."
+outputs: "Styled label/value block."
+sampleData: "Timer displays surface completion such as 1/4 and a total such as 4/12."
+usagePaths: ["timetain/njs/next-app/src/pages/timer.tsx"]
+tags: ["timer","progress","cell","label"]
+code: |-
+  import styles from './cell.module.css'
+
+  export default function Cell({tag, value, width}) {
+
+    return (
+      <div style={{ width: width+'rem' }}>
+          <div className={styles.tag}>{tag}</div>
+          <div className={styles.value}>{value}</div>
+      </div>
+    );
+  }

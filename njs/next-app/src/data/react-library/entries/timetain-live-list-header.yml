@@ -1,0 +1,32 @@
+id: "timetain-live-list-header"
+project: "Timetain / maintime"
+moduleName: "LiveListHeader"
+kind: "component"
+sourcePath: "timetain/njs/next-app/src/components/livelist/livelist_header.tsx"
+purpose: "Memoized JSON display child for the LiveList demonstration."
+inputs: "Code-defined interface: data: any."
+outputs: "Formatted JSON in a display panel; logs render data to console."
+sampleData: "{ value1: 0, value2: \"hello\" } initially."
+usagePaths: ["timetain/njs/next-app/src/components/livelist/livelist.tsx"]
+tags: ["livelist","memo","json","demo"]
+code: |-
+  import React, { useState, useEffect, memo } from 'react';
+
+  import styles from './livelist.module.css'
+
+  // Child component that will re-render based on specific data changes
+  interface LiveListHeaderProps {
+    data: any;
+  }
+
+  export const LiveListHeader = memo(({ data }: LiveListHeaderProps) => {
+    console.log('DataDisplay rendering with:', data);
+    return (
+      <div className="p-4 border rounded mt-2">
+        <h3 className="text-lg font-semibold">Data Display</h3>
+        <pre className="mt-2 p-2 bg-gray-100 rounded">
+          {JSON.stringify(data, null, 2)}
+        </pre>
+      </div>
+    );
+  });

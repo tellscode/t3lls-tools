@@ -1,0 +1,66 @@
+id: "tools-svg-color-picker"
+project: "t3lls-tools"
+moduleName: "ColorPicker"
+kind: "component"
+sourcePath: "t3lls-tools/njs/next-app/src/components/SvgCreator/ColorPicker.tsx"
+purpose: "Pairs a native color input with a hex text field and normalizes valid hex values."
+inputs: "Code-defined: id, label, value, onChange(value: string)."
+outputs: "Two controlled color inputs; valid text edits emit normalized lowercase six-digit hex."
+sampleData: "Placeholder/default editor color is #557eaa."
+usagePaths: ["t3lls-tools/njs/next-app/src/components/SvgCreator/SvgCreator.tsx"]
+tags: ["svg","color","palette","input"]
+code: |-
+  import { useEffect, useState } from 'react';
+  import styles from './color-picker.module.scss';
+
+  type ColorPickerProps = {
+      id: string;
+      label: string;
+      value: string;
+      onChange: (value: string) => void;
+  };
+
+  function normalizeHex(value: string): string | null {
+      const match = value.trim().match(/^#?([\da-f]{3}|[\da-f]{6})$/i);
+      if (!match) return null;
+
+      const digits = match[1].length === 3
+          ? match[1].split('').map(digit => digit + digit).join('')
+          : match[1];
+      return `#${digits.toLowerCase()}`;
+  }
+
+  export default function ColorPicker({ id, label, value, onChange }: ColorPickerProps) {
+      const [hexValue, setHexValue] = useState(value);
+
+      useEffect(() => setHexValue(value), [value]);
+
+      function updateHex(nextValue: string) {
+          setHexValue(nextValue);
+          const normalized = normalizeHex(nextValue);
+          if (normalized) onChange(normalized);
+      }
+
+      return (
+          <div className={styles.picker}>
+              <input
+                  id={id}
+                  aria-label={`${label} color picker`}
+                  type="color"
+                  value={value}
+                  onChange={event => onChange(event.target.value)}
+              />
+              <label htmlFor={`${id}-hex`}>Hex</label>
+              <input
+                  id={`${id}-hex`}
+                  aria-label={`${label} hex color`}
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="#557eaa"
+                  value={hexValue}
+                  onChange={event => updateHex(event.target.value)}
+              />
+          </div>
+      );
+  }

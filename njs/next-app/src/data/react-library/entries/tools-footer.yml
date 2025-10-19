@@ -1,0 +1,35 @@
+id: "tools-footer"
+project: "t3lls-tools"
+moduleName: "Footer"
+kind: "component"
+sourcePath: "t3lls-tools/njs/next-app/src/components/multi purpose/footer.tsx"
+purpose: "Renders the t3lls attribution and logo link."
+inputs: "Code-defined optional left, right, background, and foreground props; left/right have defaults but rendered text is fixed, and all four props are unused in the markup."
+outputs: "Footer element with attribution and external t3lls link."
+sampleData: "Fixed labels: \"t3lls | Software Solutions\" and \"(c) t3lls by Tell Hensel\"."
+usagePaths: ["t3lls-tools/njs/next-app/src/pages/index.tsx","t3lls-tools/njs/next-app/src/pages/timer.tsx","t3lls-tools/njs/next-app/src/pages/commit.tsx","t3lls-tools/njs/next-app/src/pages/sql.tsx","t3lls-tools/njs/next-app/src/pages/certificate.tsx","t3lls-tools/njs/next-app/src/components/ReactLibrary/ReactLibrary.tsx"]
+tags: ["footer","layout","attribution","shared"]
+code: |-
+  import styles from './footer.module.scss';
+
+  type FooterProps = {
+      left?: string;
+      right?: string;
+      background?: string;
+      foreground?: string;
+  };
+
+  export default function Footer({ left = 't3lls / software tools', right = 'local workspace' }: FooterProps) {
+
+      return (
+          <footer className={styles.footer}>
+              <div className={styles.footerInner}>
+                  <span>t3lls | Software Solutions</span>
+                  <a className={styles.footerMark} href="https://t3lls.com" aria-label="Visit t3lls.com">
+                      <img src="/t3.svg" alt="t3lls logo" />
+                  </a>
+                  <span>&copy; t3lls by Tell Hensel</span>
+              </div>
+          </footer>
+      );
+  }

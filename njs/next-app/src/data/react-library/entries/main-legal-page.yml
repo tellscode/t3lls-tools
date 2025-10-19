@@ -1,0 +1,63 @@
+id: "main-legal-page"
+project: "t3lls main site"
+moduleName: "Legal Notice"
+kind: "page"
+sourcePath: "main/njs/next-app/src/pages/legal.tsx"
+purpose: "Displays legal notice, contact details, and disclaimer text."
+inputs: "None declared."
+outputs: "Next.js route /legal with legal notice content."
+sampleData: "Code-defined business/contact text includes t3lls by Tell Hensel and contact@t3l.ls."
+usagePaths: ["Next.js route /legal"]
+tags: ["page","legal","impressum","contact"]
+code: |-
+
+  import React, { useEffect } from 'react';
+  import Head from 'next/head';
+
+  import styles from './index.module.scss';
+
+  export default function Home() {
+      
+      return (
+      <>
+          <Head>
+          <title>t3lls | Software Solutions</title>
+          <meta name="description" content="t3l.ls" />
+          <meta name="keywords" content="t3l.ls, t3lls, tells" />
+          <meta name="author" content="Tell Hensel" />
+          <meta name="copyright" content="© t3lls by Tell Hensel" />
+          <meta name="page-topic" content="t3lls" />
+          <meta name="content-language" content="EN, DE, AT, CH" />
+          <meta charSet="UTF-8" />
+          <link rel="shortcut icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+          <link rel="icon" href="https://t3lls.com/data/media/t3.ico" type="image/png" />
+          </Head>
+          <div className={styles.body}>
+
+              <div className={styles.impressum}>
+              <h2>Legal Notice / Impressum</h2>
+              <p>
+                  Information according to § 5 TMG
+              </p>
+              <p>
+                  t3lls by Tell Hensel (Sole Proprietorship)<br/>
+                  Pariser Straße 26<br/>
+                  64589 Stockstadt am Rhein<br/>
+                  Germany
+              </p>
+              <p><strong>Contact</strong></p>
+              <p>Phone: -<br />
+              Email: contact@t3l.ls</p>
+              <p><strong>Disclaimer</strong></p>
+              <p>Accountability for content</p>
+              <p>The contents of our pages have been created with the utmost care. However, we cannot guarantee the contents' accuracy, completeness or topicality. According to statutory provisions, we are furthermore responsible for our own content on these web pages. In this matter, please note that we are not obliged to monitor the transmitted or saved information of third parties, or investigate circumstances pointing to illegal activity. Our obligations to remove or block the use of information under generally applicable laws remain unaffected by this as per §§ 8 to 10 of the Telemedia Act (TMG).</p>
+              <p>Accountability for links</p>
+              <p>Responsibility for the content of external links (to web pages of third parties) lies solely with the operators of the linked pages. No violations were evident to us at the time of linking. Should any legal infringement become known to us, we will remove the respective link immediately.</p>
+              <p>Copyright</p>
+              <p>Our web pages and their contents are subject to German copyright law. Unless expressly permitted by law (§ 44a et seq. of the copyright law), every form of utilizing, reproducing or processing works subject to copyright protection on our web pages requires the prior consent of the respective owner of the rights. Individual reproductions of a work are only allowed for private use, so must not serve either directly or indirectly for earnings. Unauthorized utilization of copyrighted works is punishable (§ 106 of the copyright law).</p>
+              </div>
+
+          </div>
+      </>
+      );
+  }

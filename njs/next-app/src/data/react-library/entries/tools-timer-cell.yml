@@ -1,0 +1,23 @@
+id: "tools-timer-cell"
+project: "t3lls-tools"
+moduleName: "Tooth Timer Cell"
+kind: "component"
+sourcePath: "t3lls-tools/njs/next-app/src/components/tooth timer/Cell.tsx"
+purpose: "Displays a compact label/value pair at a supplied rem width."
+inputs: "Inferred from destructuring and call sites: tag, value, width; no explicit prop type is declared."
+outputs: "Styled div containing tag and value."
+sampleData: "Timer uses current surface progress such as 2/4 and total progress such as 5/12."
+usagePaths: ["t3lls-tools/njs/next-app/src/pages/timer.tsx"]
+tags: ["timer","tooth","label","progress","cell"]
+code: |-
+  import styles from './cell.module.css'
+
+  export default function Cell({tag, value, width}) {
+
+    return (
+      <div style={{ width: width+'rem' }}>
+          <div className={styles.tag}>{tag}</div>
+          <div className={styles.value}>{value}</div>
+      </div>
+    );
+  }

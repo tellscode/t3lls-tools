@@ -1,0 +1,21 @@
+id: "main-app-shell"
+project: "t3lls main site"
+moduleName: "Next.js App Shell"
+kind: "app"
+sourcePath: "main/njs/next-app/src/pages/_app.tsx"
+purpose: "Loads global and home-module styles, then passes the Home component class and page props to the active page."
+inputs: "Code-defined Next.js AppProps: Component and pageProps."
+outputs: "Application wrapper for the t3lls main-site routes."
+sampleData: "Passes styles.component as className."
+usagePaths: ["All t3lls main-site Next.js routes"]
+tags: ["app","shell","layout","global-styles"]
+code: |-
+  import '../styles/globals.css'
+  import styles from "../styles/Home.module.css"
+  import type { AppProps } from 'next/app'
+
+  export default function MyApp({ Component, pageProps }: AppProps) {
+      return <>
+          <Component className={styles.component} {...pageProps} />
+      </>
+  }

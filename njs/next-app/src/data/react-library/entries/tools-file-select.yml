@@ -1,0 +1,43 @@
+id: "tools-file-select"
+project: "t3lls-tools"
+moduleName: "FileSelect"
+kind: "component"
+sourcePath: "t3lls-tools/njs/next-app/src/components/certificate creator/fileselect.tsx"
+purpose: "Toggles between a displayed starter config and a JSON/CSV file input, showing the selected filename."
+inputs: "None declared; component owns its checkbox and filename state."
+outputs: "Config-selection UI. It does not parse or pass file contents to its parent in the inspected code."
+sampleData: "Starter filename: starter-config.json; accepted file extensions: .json and .csv."
+usagePaths: ["t3lls-tools/njs/next-app/src/pages/certificate.tsx"]
+tags: ["file","upload","certificate","config","input"]
+code: |-
+  import scss from './fileselect.module.scss';
+  import { useState } from 'react';
+  import { CheckboxControl } from '../multi purpose/controls';
+  import Icon from '../multi purpose/icons';
+
+  export default function FileSelect() {
+
+      const [isChecked, setIsChecked] = useState(false);
+
+      const [fileName, setFileName] = useState('');
+
+      return (
+          <div className={scss.container}>
+              <div className={scss.main}>
+                  {isChecked ? (
+                      <label className={scss.uploadBox}>
+                          <input type="file" accept=".json,.csv" onChange={event => setFileName(event.target.files?.[0]?.name || '')} />
+                          <Icon name="upload" size={22} />
+                          <strong>{fileName || 'Choose a config file'}</strong>
+                          <span>{fileName ? 'ready to use' : 'JSON or CSV · click to browse'}</span>
+                      </label>
+                  ) : (
+                      <div className={scss.defaultFile}><Icon name="certificate" size={21} /><span><strong>starter-config.json</strong><small>default field set</small></span></div>
+                  )}
+              </div>
+              <div className={scss.modeRow}>
+                  <CheckboxControl id="custom-config" label="Use custom file" checked={isChecked} onChange={setIsChecked} description="swap the starter schema" />
+              </div>
+          </div>
+      )
+  }
