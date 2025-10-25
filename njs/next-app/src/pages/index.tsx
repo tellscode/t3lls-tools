@@ -12,6 +12,7 @@ const tools = [
   { href: '/svg-slab-creator', label: 'SVG Slab Creator', detail: 'Build a see-through isometric block', meta: 'SVG / BLOCK DESIGN', icon: 'spark' as const, accent: 'blue', external: false },
   { href: '/png-svg-to-ico', label: 'PNG / SVG to ICO', detail: 'Make crisp multi-size icons, locally', meta: 'IMAGE / ICON CONVERTER', icon: 'spark' as const, accent: 'mint', external: false },
   { href: '/timer', label: 'Tooth Timer', detail: 'A calm, visual brushing guide', meta: 'TIMER / ROUTINE', icon: 'tooth' as const, accent: 'mint', external: false },
+  { href: '/deepseek-peak', label: 'DeepSeek Peak Clock', detail: 'Peak and off-peak windows in your local time', meta: 'RATES / LIVE CLOCK', icon: 'clock' as const, accent: 'blue', external: false },
   { href: '/react-library', label: 'React Library', detail: 'Explore modules across local projects', meta: 'REACT / WORKSPACE ATLAS', icon: 'database' as const, accent: 'amber', external: false },
 ];
 
