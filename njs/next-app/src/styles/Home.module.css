@@ -109,6 +109,12 @@
   color: #9ed5dd;
 }
 
+.violet .toolIcon {
+  background: rgba(118, 36, 244, 0.13);
+  border-color: rgba(179, 151, 255, 0.32);
+  color: #b397ff;
+}
+
 .toolCopy {
   display: grid;
   gap: 5px;
