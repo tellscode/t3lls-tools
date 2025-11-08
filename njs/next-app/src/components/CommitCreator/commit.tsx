@@ -49,6 +49,7 @@ export default function CommitCreator() {
     const [osType, setOsType] = useState<'linux' | 'windows'>('linux');
     const [addAll, setAddAll] = useState(false);
     const [prevAddAll, setPrevAddAll] = useState(false);
+    const [push, setPush] = useState(false);
     const [animatePicker, setAnimatePicker] = useState(false);
     const [pickerVersion, setPickerVersion] = useState(0);
     const [copied, setCopied] = useState(false);
@@ -77,11 +78,12 @@ export default function CommitCreator() {
         }
         let allow = allowTrue ? '--allow-empty ' : '';
         let addAfter = addAll ? 'git add . && ' : '';
+        let pushAfter = push ? ' && git push' : '';
         let prefix = osType === 'windows'
             ? `set GIT_COMMITTER_DATE=\"${dateString}\" && `
             : `GIT_COMMITTER_DATE=\"${dateString}\" `;
-        setCommand(`${prefix}${addAfter}git commit ${messageString}${allow}--date=\"${dateString}\"`.trim());
-    }, [dateTime, message, allowTrue, addAll, osType]);
+        setCommand(`${prefix}${addAfter}git commit ${messageString}${allow}--date=\"${dateString}\"${pushAfter}`.trim());
+    }, [dateTime, message, allowTrue, addAll, push, osType]);
 
     const applyRandomizedDate = (parts: RandomPart[]) => {
         const newDate = new Date(dateTime || new Date());
@@ -208,6 +210,7 @@ export default function CommitCreator() {
                     </div>
                     <div className={styles.commandToolbar}>
                         <CheckboxControl id="add-all" label="git add ." checked={addAll} disabled={allowTrue} onChange={setAddAll} />
+                        <CheckboxControl id="push-after-commit" label="git push" checked={push} onChange={setPush} />
                         <CheckboxControl id="initial-commit" label="initial commit" checked={allowTrue} onChange={toggleInitialCommit} />
                         <div className={styles.shellGroup}>
                             <span className={styles.eyebrow}>TARGET SHELL</span>
